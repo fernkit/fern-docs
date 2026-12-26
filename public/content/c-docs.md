@@ -20,11 +20,8 @@ Fern Graphics C is a lightweight graphics and UI library designed for creating s
 ### Installation
 
 ```bash
-git clone https://github.com/username/fern-graphics.git
-cd fern-graphics
-mkdir build && cd build
-emcmake cmake ..
-make
+git clone https://github.com/fernkit/fern.git
+cd fern/src/c
 ```
 
 ### Basic Structure of a Fern Application

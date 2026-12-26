@@ -1,30 +1,6 @@
-# Progress Bar Widget Guide
+# Progress Bar
 
-Progress bars are essential visual communication tools that transform abstract numerical progress into immediate, intuitive understanding. In this guide, you'll learn how to create compelling progress indicators in Fern while understanding the psychology of progress feedback and the technical challenges of smooth, responsive progress visualization.
-
-## Understanding Progress Visualization
-
-Progress bars address a fundamental human need: **knowing how much work remains**. They serve multiple psychological functions:
-
-1. **Reducing Anxiety**: Clear progress indication reduces user stress about task completion
-2. **Setting Expectations**: Users can estimate remaining time and plan accordingly
-3. **Maintaining Engagement**: Visual progress encourages users to wait for completion
-4. **Providing Feedback**: Immediate visual response confirms that systems are working
-5. **Creating Satisfaction**: Watching progress advance triggers positive psychological responses
-
-Effective progress bars require careful balance between accuracy, responsiveness, and visual appeal.
-
-## Progress Bar Philosophy in Fern
-
-Fern's progress bars embody the principle of **transparent progress**:
-
-- **Accurate Representation**: Visual fill directly corresponds to actual completion percentage
-- **Smooth Updates**: Progress changes feel natural and responsive, not jarring
-- **Clear Boundaries**: Distinct visual separation between completed and remaining work
-- **Contextual Information**: Optional text display provides precise numerical feedback
-- **Flexible Ranges**: Any numerical range can be mapped to visual progress
-
-This approach ensures progress bars feel trustworthy and informative while maintaining visual appeal.
+`ProgressBar` shows how far a task has come. You set its range and value, and it draws the filled part and, if you want, the percentage. It sends `onComplete` when the value reaches the end of the range.
 
 ## Your First Progress Bar
 
@@ -32,39 +8,30 @@ Let's start with the simplest possible progress bar:
 
 ```cpp
 #include <fern/fern.hpp>
+#include <iostream>
 
 using namespace Fern;
 
 int main() {
-    // Initialize Fern
-    setupFern();
-    
-    // Create a basic progress bar for file download
-    auto downloadProgress = ProgressBar(ProgressBarConfig(100, 100, 300, 25)
+    Fern::initialize();
+
+    // The last argument adds it to the screen
+    auto download = ProgressBar(ProgressBarConfig(100, 100, 300, 25)
         .range(0.0f, 100.0f)
-        .value(0.0f));
-    
-    // Simulate download progress
-    float progress = 0.0f;
-    
-    // Handle completion
-    downloadProgress->onComplete.connect([]() {
+        .value(0.0f), true);
+
+    download->onComplete.connect([]() {
         std::cout << "Download complete!" << std::endl;
     });
-    
-    // Start the game loop with progress simulation
-    while (shouldKeepRunning() && progress < 100.0f) {
-        progress += 0.5f; // Simulate gradual progress
-        downloadProgress->setValue(progress);
-        
-        processInput();
-        render();
-        
-        // Small delay to see progress
-        std::this_thread::sleep_for(std::chrono::milliseconds(50));
-    }
-    
-    return 0;
+
+    Fern::setDrawCallback([&]() {
+        Draw::fill(Colors::Black);
+
+        // Simulate a download. The value stops at the end of the range.
+        download->setValue(download->getValue() + 0.5f);
+    });
+
+    Fern::startRenderLoop();
 }
 ```
 
@@ -241,7 +208,7 @@ ProgressBarStyle pixelStyle;
 pixelStyle.useBitmapFont()
           .fontSize(2)
           .showPercentage(true)
-          .fillColor(Colors::LimeGreen)
+          .fillColor(Colors::LightGreen)
           .backgroundColor(Colors::DarkGreen);
 
 // TTF fonts for modern interfaces (requires font loading)

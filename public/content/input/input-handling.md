@@ -40,36 +40,30 @@ struct InputState {
 
 ### Accessing Input State
 ```cpp
-#include "fern/fern.hpp"
+#include <fern/fern.hpp>
+#include <iostream>
+
 using namespace Fern;
 
 int main() {
-    initWindow(800, 600, "Input Handling Example");
-    
-    while (isRunning()) {
-        clear();
-        
-        // Get current input state
+    Fern::initialize();
+
+    Fern::setDrawCallback([]() {
+        Draw::fill(Colors::Black);
+
+        // Read the state for this frame
         const InputState& input = Input::getState();
-        
-        // Check mouse position
-        printf("Mouse: (%d, %d)\n", input.mouseX, input.mouseY);
-        
-        // Check mouse button
+
         if (input.mouseClicked) {
-            printf("Mouse clicked at (%d, %d)\n", input.mouseX, input.mouseY);
+            std::cout << "Clicked at " << input.mouseX << ", " << input.mouseY << std::endl;
         }
-        
-        // Check keyboard
+
         if (input.keyPressed) {
-            printf("Key pressed: %d\n", (int)input.lastKeyPressed);
+            std::cout << "Key pressed: " << static_cast<int>(input.lastKeyPressed) << std::endl;
         }
-        
-        updateWidgets();
-        present();
-    }
-    
-    return 0;
+    });
+
+    Fern::startRenderLoop();
 }
 ```
 
@@ -113,41 +107,40 @@ enum class KeyCode {
 
 ### Basic Mouse Handling
 ```cpp
-#include "fern/fern.hpp"
+#include <fern/fern.hpp>
+#include <vector>
+
 using namespace Fern;
 
 int main() {
-    initWindow(800, 600, "Mouse Input Example");
-    
+    Fern::initialize();
+
     std::vector<Point> clickPoints;
-    
-    while (isRunning()) {
-        clear();
-        
+
+    Fern::setDrawCallback([&]() {
+        Draw::fill(Colors::Black);
+
         const InputState& input = Input::getState();
-        
-        // Track mouse clicks
+
+        // Remember where each click happened
         if (input.mouseClicked) {
             clickPoints.push_back(Point(input.mouseX, input.mouseY));
         }
-        
-        // Draw mouse cursor
-        Draw::circle(input.mouseX, input.mouseY, 5, Colors::Red);
-        
-        // Draw click points
-        for (const auto& point : clickPoints) {
-            Draw::circle(point.x, point.y, 3, Colors::Blue);
-        }
-        
-        // Clear on right click (if supported)
-        if (input.mouseClicked && input.mouseX > 400) {
+
+        // Clear the points with the C key
+        if (input.isKeyJustPressed(KeyCode::C)) {
             clickPoints.clear();
         }
-        
-        present();
-    }
-    
-    return 0;
+
+        for (const auto& point : clickPoints) {
+            Draw::circle(point.x, point.y, 4, Colors::SkyBlue);
+        }
+
+        // Follow the mouse
+        Draw::circle(input.mouseX, input.mouseY, 6, Colors::Coral);
+    });
+
+    Fern::startRenderLoop();
 }
 ```
 
@@ -178,8 +171,9 @@ public:
     void render() {
         // Draw trail
         for (size_t i = 1; i < trail_.size(); i++) {
-            uint32_t alpha = (255 * i) / trail_.size();
-            uint32_t color = (alpha << 24) | 0x00FF0000; // Red with fade
+            // Older points are closer to the black background
+            float age = static_cast<float>(i) / trail_.size();
+            uint32_t color = Colors::blendColors(Colors::Black, Colors::Red, age);
             
             Draw::line(trail_[i-1].x, trail_[i-1].y, 
                       trail_[i].x, trail_[i].y, 2, color);
@@ -192,46 +186,39 @@ public:
 
 ### Basic Keyboard Handling
 ```cpp
-#include "fern/fern.hpp"
+#include <fern/fern.hpp>
+#include <string>
+
 using namespace Fern;
 
 int main() {
-    initWindow(800, 600, "Keyboard Input Example");
-    
-    std::string typedText = "";
-    
-    while (isRunning()) {
-        clear();
-        
+    Fern::initialize();
+
+    std::string typedText;
+
+    Fern::setDrawCallback([&]() {
+        Draw::fill(Colors::Black);
+
         const InputState& input = Input::getState();
-        
-        // Handle text input
+
+        // Characters typed this frame
         if (input.hasTextInput) {
             typedText += input.textInput;
         }
-        
-        // Handle special keys
-        if (input.isKeyJustPressed(KeyCode::Backspace)) {
-            if (!typedText.empty()) {
-                typedText.pop_back();
-            }
+
+        // Special keys
+        if (input.isKeyJustPressed(KeyCode::Backspace) && !typedText.empty()) {
+            typedText.pop_back();
         }
-        
-        if (input.isKeyJustPressed(KeyCode::Enter)) {
-            typedText += "\n";
-        }
-        
+
         if (input.isKeyJustPressed(KeyCode::Escape)) {
             typedText.clear();
         }
-        
-        // Display typed text
-        Font::renderText(getCanvas(), typedText, 50, 50, 16, Colors::Black);
-        
-        present();
-    }
-    
-    return 0;
+
+        DrawText::drawText(typedText.c_str(), 50, 50, 2, Colors::White);
+    });
+
+    Fern::startRenderLoop();
 }
 ```
 
@@ -373,7 +360,7 @@ public:
         Draw::roundedRectBorder(x_, y_, width_, height_, 4, 2, borderColor);
         
         // Draw text
-        Font::renderText(getCanvas(), text_, x_ + 5, y_ + 5, 16, Colors::Black);
+        Font::renderText(globalCanvas, text_, x_ + 5, y_ + 5, 16, Colors::Black);
         
         // Draw cursor if focused
         if (focused_) {
@@ -603,22 +590,12 @@ public:
 
 ### 1. Input Responsiveness
 ```cpp
-// Separate input handling from rendering
-void gameLoop() {
-    while (isRunning()) {
-        // Process input first
-        handleInput();
-        
-        // Update game state
-        updateGame();
-        
-        // Render
-        render();
-        
-        // Frame timing
-        limitFrameRate();
-    }
-}
+// Read input, update, then draw, once per frame
+Fern::setDrawCallback([]() {
+    handleInput(Input::getState());
+    updateGame();
+    drawGame();
+});
 ```
 
 ### 2. Input Validation
@@ -661,7 +638,7 @@ void handleAccessibleInput(const InputState& input) {
 
 - [Event System](events.md) - High-level event handling
 - [Signal/Slot System](signals.md) - Event communication patterns
-- [Widget System](../widgets/) - Widget-level input handling
+- [Widget System](../core/widget-system.md) - Widget-level input handling
 - [Text Input Widget](../widgets/text-input.md) - Specialized text input handling
 
 ## Tips

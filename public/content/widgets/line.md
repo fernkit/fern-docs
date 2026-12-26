@@ -1,30 +1,6 @@
-# Line Widget Guide
+# Line
 
-Lines are the fundamental building blocks of digital graphics - the atomic elements from which all complex shapes, borders, connections, and visual structures emerge. In this guide, you'll learn not just how to draw lines in Fern, but understand the fascinating mathematical and algorithmic challenges behind rendering perfect lines on pixel-based displays.
-
-## Understanding Lines in Digital Graphics
-
-Drawing a line on a pixel grid involves solving one of computer graphics' most fundamental problems: how do you represent a continuous mathematical concept (an infinitely thin line) using discrete squares (pixels)? This deceptively simple challenge involves:
-
-1. **Determining which pixels to fill**: Using algorithms like Bresenham's line algorithm to choose the optimal pixel path
-2. **Handling thickness**: Creating lines thicker than one pixel while maintaining smooth, consistent appearance
-3. **Managing slopes and angles**: Ensuring lines look identical regardless of their orientation or steepness
-4. **Dealing with endpoints**: Precisely starting and ending lines at exact coordinates
-5. **Anti-aliasing considerations**: Deciding whether to smooth edges or maintain crisp pixel boundaries
-
-Fern implements these solutions using proven computer graphics algorithms, while providing you with an intuitive, easy-to-use interface. When you create a line, you're leveraging decades of research into efficient pixel plotting.
-
-## Line Philosophy in Fern
-
-Lines in Fern follow the principle of **explicit simplicity**:
-
-- **Point-to-Point Definition**: Every line is defined by exactly two coordinates - no curves, no complex paths
-- **Uniform Thickness**: Lines maintain consistent width along their entire length
-- **Solid Rendering**: Lines are uniformly colored - no gradients, patterns, or transparency effects
-- **Non-Interactive by Design**: Lines are pure visual elements that don't respond to mouse events
-- **Efficient Implementation**: Optimized for performance with direct pixel manipulation
-
-This approach makes lines perfect for UI frameworks, technical diagrams, borders, dividers, and geometric constructions while keeping the API minimal and predictable.
+`Line` draws a straight line between two points in one color. It does not respond to the mouse. For lines that change every frame, `Draw::line` is simpler.
 
 ## Your First Line
 
@@ -36,19 +12,13 @@ Let's start with the most basic line possible:
 using namespace Fern;
 
 int main() {
-    // Initialize Fern
-    setupFern();
-    
-    // Draw a horizontal line across the screen
-    auto line = Line(Point(50, 100), Point(350, 100), 2, Colors::White);
-    
-    // Start the game loop
-    while (shouldKeepRunning()) {
-        processInput();
-        render();
-    }
-    
-    return 0;
+    Fern::initialize();
+
+    // A horizontal line, 2 pixels thick
+    Line(Point(50, 100), Point(350, 100), 2, Colors::White);
+
+    Fern::setDrawCallback([] { Draw::fill(Colors::Black); });
+    Fern::startRenderLoop();
 }
 ```
 

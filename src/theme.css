@@ -1,0 +1,214 @@
+/* Colors for every page except the landing page. Dark is the default and light is a choice. */
+.site {
+  --page: #140f0c;
+  --panel: #1d1612;
+  --line: #3d2a1f;
+  --ink: #f4ebdd;
+  --text: #d9cdbd;
+  --quiet: #b3a291;
+  --link: #9ccb5e;
+  --mark: rgb(156 203 94 / 0.24);
+  --code-text: #f1e8da;
+  --code-muted: #a99886;
+  --code-keyword: #9ccb5e;
+  --code-function: #c9a5f2;
+  --code-string: #f2b554;
+  --code-number: #ff9d5c;
+  min-height: 100vh;
+  background: var(--page);
+  color: var(--text);
+  color-scheme: dark;
+}
+
+[data-theme='light'] .site {
+  --page: #fdfaf4;
+  --panel: #f6f0e5;
+  --line: #e2d7c5;
+  --ink: #2a1c13;
+  --text: #43352b;
+  --quiet: #6d5c4e;
+  --link: #37682d;
+  --mark: rgb(156 203 94 / 0.45);
+  --code-text: #2a1c13;
+  --code-muted: #6d5c4e;
+  --code-keyword: #2c6a33;
+  --code-function: #6b3fa0;
+  --code-string: #874a00;
+  --code-number: #a8341c;
+  color-scheme: light;
+}
+
+html:has(.site) { background: #140f0c; }
+html[data-theme='light']:has(.site) { background: #fdfaf4; }
+
+.site .code-block {
+  --code-bg: var(--panel);
+  --code-border: var(--line);
+}
+
+.site-title {
+  color: var(--ink);
+  font-family: 'Pixelify Sans', 'Press Start Fallback', sans-serif;
+  font-size: clamp(34px, 6vw, 44px);
+  font-variant-ligatures: none;
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.site :focus-visible {
+  outline: 2px solid var(--link);
+  outline-offset: 2px;
+}
+
+.site .search-field input:focus-visible { outline: 0; }
+
+.site ::selection { background: var(--mark); }
+
+/* The bar at the top */
+.site-header {
+  border-bottom: 1px solid var(--line);
+  background: var(--page);
+}
+
+.site-header a,
+.site-header button { color: var(--quiet); }
+.site-header a:hover,
+.site-header button:hover,
+.site-header a[aria-current='page'] { color: var(--ink); }
+
+@media (min-width: 1024px) {
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+  }
+}
+
+/* Search */
+.search-button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 38px;
+  padding: 0 10px 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--panel);
+  color: var(--quiet);
+  font-size: 15px;
+}
+
+.search-button:hover {
+  border-color: var(--quiet);
+  color: var(--ink);
+}
+
+.search-button kbd {
+  margin-left: 24px;
+  padding: 1px 6px;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  font: 12px/1.4 Inter, sans-serif;
+}
+
+.search-button-large {
+  width: 100%;
+  max-width: 480px;
+  height: 48px;
+  font-size: 16px;
+}
+
+.search-button-large kbd { margin-left: auto; }
+
+.search {
+  width: min(640px, calc(100vw - 24px));
+  max-width: none;
+  max-height: min(640px, 80dvh);
+  margin: 10vh auto auto;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--page);
+  color: var(--text);
+}
+
+.search[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.search::backdrop { background: rgb(8 5 3 / 0.7); }
+
+.search-field {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 12px;
+  padding: 0 8px 0 16px;
+  border-bottom: 1px solid var(--line);
+  color: var(--quiet);
+}
+
+.search-field input {
+  flex: 1;
+  min-width: 0;
+  height: 56px;
+  outline: 0;
+  background: none;
+  color: var(--ink);
+  font-size: 17px;
+}
+
+.search-field input::placeholder { color: var(--quiet); }
+
+.search-field button {
+  padding: 8px;
+  color: var(--quiet);
+  font-size: 14px;
+}
+
+.search-results {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.search-results li {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--line);
+  cursor: pointer;
+}
+
+.search-results li:last-child { border-bottom: 0; }
+.search-results li[aria-selected='true'] { background: var(--panel); box-shadow: inset 3px 0 var(--link); }
+
+.search-results strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.search-results small {
+  margin-left: 10px;
+  color: var(--quiet);
+  font-size: 13px;
+}
+
+.search-results p {
+  margin-top: 2px;
+  overflow: hidden;
+  color: var(--quiet);
+  font-size: 14px;
+  font-variant-ligatures: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.search-results mark {
+  background: var(--mark);
+  color: inherit;
+}
+
+.search-note {
+  padding: 20px 16px;
+  color: var(--quiet);
+}

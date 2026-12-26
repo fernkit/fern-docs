@@ -1,34 +1,6 @@
-# Button Widget - Interactive Elements Made Simple
+# Button
 
-Buttons are the workhorses of user interfaces. Every time you click "Save", "Submit", "OK", or any other action in an application, you're interacting with a button widget. Understanding how buttons work, both conceptually and technically, will give you insight into interactive UI design and help you build better applications.
-
-## What Makes a Button?
-
-At its core, a button is a visual element that:
-- **Looks clickable**: Uses visual cues like borders, colors, and text to signal it's interactive
-- **Responds to interaction**: Changes appearance when you hover over it or click it
-- **Triggers actions**: Executes code when activated, connecting user intent to application logic
-- **Provides feedback**: Gives immediate visual response so users know their click registered
-
-In Fern, buttons combine several lower-level concepts:
-- **Rectangle drawing** for the button background
-- **Text rendering** for the button label  
-- **Input handling** to detect mouse interactions
-- **State management** to track hover/pressed/normal states
-- **Signal emission** to notify your code when clicked
-
-## The Anatomy of User Interaction
-
-Before diving into code, let's understand what happens when you interact with a button:
-
-1. **Visual Recognition**: Your eye sees a rectangular area with text that looks clickable
-2. **Hover Feedback**: As you move your mouse over it, the button changes color to confirm it's interactive
-3. **Click Action**: You press the mouse button, and the button visually "presses down" with a different color
-4. **Signal Emission**: The button widget emits a signal that your application code receives
-5. **Action Execution**: Your connected function runs, performing the intended action
-6. **Visual Reset**: The button returns to its normal or hover state
-
-This entire cycle happens in milliseconds, but understanding each step helps you design better interactions.
+`Button` draws a labelled rectangle and tells your code when it is clicked. It has separate colors for its normal, hovered and pressed states.
 
 ## Basic Button Usage
 
@@ -36,20 +8,19 @@ The simplest button requires just a position, size, and text label:
 
 ```cpp
 #include <fern/fern.hpp>
+#include <iostream>
 
 using namespace Fern;
 
 void setupUI() {
-    // Create a basic button at position (100, 100) with size 200x50 pixels
+    // A button at position (100, 100) with size 200x50 pixels.
+    // Button() also adds it to the screen.
     auto button = Button(ButtonConfig(100, 100, 200, 50, "Click Me"));
-    
-    // Connect an action to the button's click event
+
+    // Run some code when it is clicked
     button->onClick.connect([]() {
         std::cout << "Button clicked!" << std::endl;
     });
-    
-    // Add to the widget manager so it renders and receives input
-    addWidget(button);
 }
 
 void draw() {
@@ -136,17 +107,11 @@ style.normalColor(Colors::Green)        // Default background
 
 // Text properties
 style.textColor(Colors::White)          // Text color
-     .textScale(1.5);                   // Text size (1.0 = normal, 2.0 = double)
+     .textScale(2);                     // Text size, a whole number
 
-// Border and shape
+// Shape
 style.borderRadius(10)                  // Rounded corners (0 = square)
-     .borderWidth(2)                    // Border thickness
-     .borderColor(Colors::Black);       // Border color
-
-// Advanced properties
-style.shadow(true)                      // Drop shadow effect
-     .shadowColor(Colors::Gray)         // Shadow color
-     .shadowOffset(2, 2);               // Shadow position offset
+     .border(2, Colors::Black);         // Border width and color
 ```
 
 ## Event Handling and Signals
@@ -414,7 +379,7 @@ void setupUI() {
     };
     
     auto centerWidget = std::make_shared<CenterWidget>(0, 0, Fern::getWidth(), Fern::getHeight());
-    centerWidget->add(Column(elements));
+    centerWidget->add(Column(elements, false, MainAxisAlignment::Center));
     addWidget(centerWidget);
 }
 ```
@@ -470,7 +435,7 @@ void setupUI() {
     };
     
     auto centerWidget = std::make_shared<CenterWidget>(0, 0, Fern::getWidth(), Fern::getHeight());
-    centerWidget->add(Column(formElements));
+    centerWidget->add(Column(formElements, false, MainAxisAlignment::Center));
     addWidget(centerWidget);
 }
 ```
@@ -596,7 +561,7 @@ void setupUI() {
     };
     
     auto centerWidget = std::make_shared<CenterWidget>(0, 0, Fern::getWidth(), Fern::getHeight());
-    centerWidget->add(Column(elements));
+    centerWidget->add(Column(elements, false, MainAxisAlignment::Center));
     addWidget(centerWidget);
 }
 
@@ -636,9 +601,9 @@ void setupUI() {
     ButtonStyle dangerStyle;  
     dangerStyle.normalColor(Colors::Red).hoverColor(Colors::LightRed).textColor(Colors::White);
     
-    auto saveButton = Button(ButtonConfig(0, 0, 100, 40, "Save").style(successStyle));
-    auto warningButton = Button(ButtonConfig(0, 0, 100, 40, "Warning").style(warningStyle));
-    auto deleteButton = Button(ButtonConfig(0, 0, 100, 40, "Delete").style(dangerStyle));
+    auto saveButton = Button(ButtonConfig(0, 0, 150, 40, "Save").style(successStyle));
+    auto warningButton = Button(ButtonConfig(0, 0, 150, 40, "Warning").style(warningStyle));
+    auto deleteButton = Button(ButtonConfig(0, 0, 150, 40, "Delete").style(dangerStyle));
     
     // Connect handlers
     saveButton->onClick.connect([]() {
@@ -664,11 +629,11 @@ void setupUI() {
             warningButton,
             SizedBox(15, 0),
             deleteButton
-        })
+        }, false, MainAxisAlignment::Center)
     };
     
     auto centerWidget = std::make_shared<CenterWidget>(0, 0, Fern::getWidth(), Fern::getHeight());
-    centerWidget->add(Column(elements));
+    centerWidget->add(Column(elements, false, MainAxisAlignment::Center));
     addWidget(centerWidget);
 }
 

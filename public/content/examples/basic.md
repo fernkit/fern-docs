@@ -31,10 +31,10 @@ int main() {
     // Set up rendering callback
     Fern::setDrawCallback([]() {
         // Clear screen to dark gray
-        Fern::Canvas::fill(0xFF2a2a2a);
+        Fern::Draw::fill(0xFF2a2a2a);
         
         // Draw "Hello, World!" text
-        Fern::Canvas::drawText("Hello, World!", 50, 50, Fern::Colors::WHITE);
+        Fern::DrawText::drawText("Hello, World!", 50, 50, 2, Fern::Colors::White);
     });
     
     // Start the main loop
@@ -64,19 +64,19 @@ int main() {
     
     Fern::setDrawCallback([]() {
         // Clear to black
-        Fern::Canvas::fill(0xFF000000);
+        Fern::Draw::fill(0xFF000000);
         
         // Draw a rectangle
-        Fern::Canvas::drawRect(50, 50, 200, 100, Fern::Colors::RED);
+        Fern::Draw::rect(50, 50, 200, 100, Fern::Colors::Red);
         
         // Draw a filled circle
-        Fern::Canvas::drawCircle(400, 100, 50, Fern::Colors::BLUE);
+        Fern::Draw::circle(400, 100, 50, Fern::Colors::Blue);
         
         // Draw a line
-        Fern::Canvas::drawLine(100, 200, 300, 250, 3, Fern::Colors::GREEN);
+        Fern::Draw::line(100, 200, 300, 250, 3, Fern::Colors::Green);
         
         // Draw a pixel
-        Fern::Canvas::drawPixel(500, 300, Fern::Colors::YELLOW);
+        Fern::globalCanvas->setPixel(500, 300, Fern::Colors::Yellow);
     });
     
     Fern::startRenderLoop();
@@ -86,10 +86,10 @@ int main() {
 
 ### Shape Functions
 
-- `drawRect(x, y, width, height, color)`: Rectangle
-- `drawCircle(centerX, centerY, radius, color)`: Filled circle
-- `drawLine(x1, y1, x2, y2, thickness, color)`: Line with thickness
-- `drawPixel(x, y, color)`: Single pixel
+- `Draw::rect(x, y, width, height, color)`: Rectangle
+- `Draw::circle(centerX, centerY, radius, color)`: Filled circle
+- `Draw::line(x1, y1, x2, y2, thickness, color)`: Line with thickness
+- `globalCanvas->setPixel(x, y, color)`: Single pixel
 
 ## Simple UI Elements
 
@@ -105,19 +105,19 @@ private:
 public:
     void draw() {
         // Clear screen
-        Fern::Canvas::fill(0xFF1a1a1a);
+        Fern::Draw::fill(0xFF1a1a1a);
         
         // Draw title
-        Fern::Canvas::drawText("Simple UI Demo", 10, 10, Fern::Colors::WHITE);
+        Fern::DrawText::drawText("Simple UI Demo", 10, 10, 2, Fern::Colors::White);
         
         // Draw button
-        uint32_t buttonColor = buttonPressed ? Fern::Colors::DARK_GRAY : Fern::Colors::BLUE;
-        Fern::Canvas::drawRect(50, 50, 150, 40, buttonColor);
-        Fern::Canvas::drawText("Click Me", 70, 65, Fern::Colors::WHITE);
+        uint32_t buttonColor = buttonPressed ? Fern::Colors::DarkGray : Fern::Colors::Blue;
+        Fern::Draw::rect(50, 50, 150, 40, buttonColor);
+        Fern::DrawText::drawText("Click Me", 70, 65, 1, Fern::Colors::White);
         
         // Draw status
         std::string status = buttonPressed ? "Button Pressed!" : "Button Released";
-        Fern::Canvas::drawText(status, 50, 120, Fern::Colors::CYAN);
+        Fern::DrawText::drawText(status.c_str(), 50, 120, 1, Fern::Colors::Cyan);
     }
     
     void handleClick(int x, int y) {
@@ -133,17 +133,13 @@ int main() {
     
     SimpleUI ui;
     
-    // Set up input handling
-    auto renderer = Fern::createRenderer();
-    renderer->setClickCallback([&ui](bool down) {
-        if (down) {
-            auto& input = Fern::Input::getState();
+    // Read input, then draw, once per frame
+    Fern::setDrawCallback([&ui]() {
+        const auto& input = Fern::Input::getState();
+        if (input.mouseClicked) {
             ui.handleClick(input.mouseX, input.mouseY);
         }
-    });
-    
-    // Set up rendering
-    Fern::setDrawCallback([&ui]() {
+        
         ui.draw();
     });
     
@@ -164,27 +160,21 @@ int main() {
     
     Fern::setDrawCallback([]() {
         // Clear with custom color
-        Fern::Canvas::fill(0xFF0f0f0f);
+        Fern::Draw::fill(0xFF0f0f0f);
         
         // Using predefined colors
-        Fern::Canvas::drawRect(50, 50, 100, 100, Fern::Colors::RED);
-        Fern::Canvas::drawRect(170, 50, 100, 100, Fern::Colors::GREEN);
-        Fern::Canvas::drawRect(290, 50, 100, 100, Fern::Colors::BLUE);
+        Fern::Draw::rect(50, 50, 100, 100, Fern::Colors::Red);
+        Fern::Draw::rect(170, 50, 100, 100, Fern::Colors::Green);
+        Fern::Draw::rect(290, 50, 100, 100, Fern::Colors::Blue);
         
         // Using custom colors (ARGB format)
-        Fern::Canvas::drawRect(50, 170, 100, 100, 0xFFFF6B6B);  // Light red
-        Fern::Canvas::drawRect(170, 170, 100, 100, 0xFF4ECDC4); // Teal
-        Fern::Canvas::drawRect(290, 170, 100, 100, 0xFF45B7D1); // Light blue
-        
-        // Semi-transparent colors
-        Fern::Canvas::drawRect(50, 290, 100, 100, 0x80FF0000);  // 50% red
-        Fern::Canvas::drawRect(170, 290, 100, 100, 0x8000FF00); // 50% green
-        Fern::Canvas::drawRect(290, 290, 100, 100, 0x800000FF); // 50% blue
+        Fern::Draw::rect(50, 170, 100, 100, 0xFFFF6B6B);  // Light red
+        Fern::Draw::rect(170, 170, 100, 100, 0xFF4ECDC4); // Teal
+        Fern::Draw::rect(290, 170, 100, 100, 0xFF45B7D1); // Light blue
         
         // Color labels
-        Fern::Canvas::drawText("Primary Colors", 50, 30, Fern::Colors::WHITE);
-        Fern::Canvas::drawText("Custom Colors", 50, 150, Fern::Colors::WHITE);
-        Fern::Canvas::drawText("Transparent", 50, 270, Fern::Colors::WHITE);
+        Fern::DrawText::drawText("Primary Colors", 50, 30, 1, Fern::Colors::White);
+        Fern::DrawText::drawText("Custom Colors", 50, 150, 1, Fern::Colors::White);
     });
     
     Fern::startRenderLoop();
@@ -196,7 +186,7 @@ int main() {
 
 Colors in Fern use 32-bit ARGB format:
 - `0xAARRGGBB` where AA=Alpha, RR=Red, GG=Green, BB=Blue
-- `0xFF` = fully opaque, `0x80` = 50% transparent, `0x00` = fully transparent
+- Use `0xFF` for alpha. The drawing functions write each color straight to the pixel buffer and do not blend, so lower alpha values will not mix with what is underneath.
 
 ## Text Rendering
 
@@ -209,19 +199,19 @@ int main() {
     Fern::initialize(800, 600);
     
     Fern::setDrawCallback([]() {
-        Fern::Canvas::fill(0xFF1a1a1a);
+        Fern::Draw::fill(0xFF1a1a1a);
         
         // Basic text
-        Fern::Canvas::drawText("Basic Text", 10, 10, Fern::Colors::WHITE);
+        Fern::DrawText::drawText("Basic Text", 10, 10, 2, Fern::Colors::White);
         
         // Colored text
-        Fern::Canvas::drawText("Red Text", 10, 40, Fern::Colors::RED);
-        Fern::Canvas::drawText("Blue Text", 10, 70, Fern::Colors::BLUE);
-        Fern::Canvas::drawText("Green Text", 10, 100, Fern::Colors::GREEN);
+        Fern::DrawText::drawText("Red Text", 10, 40, 1, Fern::Colors::Red);
+        Fern::DrawText::drawText("Blue Text", 10, 70, 1, Fern::Colors::Blue);
+        Fern::DrawText::drawText("Green Text", 10, 100, 1, Fern::Colors::Green);
         
         // Text with background
-        Fern::Canvas::drawRect(10, 130, 200, 25, Fern::Colors::DARK_GRAY);
-        Fern::Canvas::drawText("Text with Background", 15, 140, Fern::Colors::YELLOW);
+        Fern::Draw::rect(10, 130, 200, 25, Fern::Colors::DarkGray);
+        Fern::DrawText::drawText("Text with Background", 15, 140, 1, Fern::Colors::Yellow);
         
         // Multi-line text simulation
         std::vector<std::string> lines = {
@@ -232,20 +222,20 @@ int main() {
         
         int y = 180;
         for (const auto& line : lines) {
-            Fern::Canvas::drawText(line, 10, y, Fern::Colors::CYAN);
+            Fern::DrawText::drawText(line.c_str(), 10, y, 1, Fern::Colors::Cyan);
             y += 25;
         }
         
         // Formatted text
         int score = 12345;
         std::string scoreText = "Score: " + std::to_string(score);
-        Fern::Canvas::drawText(scoreText, 10, 280, Fern::Colors::WHITE);
+        Fern::DrawText::drawText(scoreText.c_str(), 10, 280, 1, Fern::Colors::White);
         
         // Right-aligned text simulation
         std::string rightText = "Right Aligned";
         // Note: In real implementation, you'd calculate text width
         int rightX = 800 - 150; // Approximate alignment
-        Fern::Canvas::drawText(rightText, rightX, 310, Fern::Colors::WHITE);
+        Fern::DrawText::drawText(rightText.c_str(), rightX, 310, 1, Fern::Colors::White);
     });
     
     Fern::startRenderLoop();
@@ -265,53 +255,51 @@ private:
     int mouseX = 0;
     int mouseY = 0;
     bool mouseDown = false;
-    std::vector<Point> clickPoints;
+    std::vector<Fern::Point> clickPoints;
     
 public:
     void draw() {
-        Fern::Canvas::fill(0xFF1a1a1a);
+        Fern::Draw::fill(0xFF1a1a1a);
         
         // Draw title
-        Fern::Canvas::drawText("Mouse Interaction Demo", 10, 10, Fern::Colors::WHITE);
+        Fern::DrawText::drawText("Mouse Interaction Demo", 10, 10, 2, Fern::Colors::White);
         
         // Draw mouse position
         std::string posText = "Mouse: " + std::to_string(mouseX) + ", " + std::to_string(mouseY);
-        Fern::Canvas::drawText(posText, 10, 40, Fern::Colors::CYAN);
+        Fern::DrawText::drawText(posText.c_str(), 10, 40, 1, Fern::Colors::Cyan);
         
         // Draw mouse state
         std::string stateText = "Button: " + std::string(mouseDown ? "Pressed" : "Released");
-        Fern::Canvas::drawText(stateText, 10, 70, Fern::Colors::YELLOW);
+        Fern::DrawText::drawText(stateText.c_str(), 10, 70, 1, Fern::Colors::Yellow);
         
         // Draw crosshair at mouse position
         if (mouseX > 0 && mouseY > 0) {
-            Fern::Canvas::drawLine(mouseX - 10, mouseY, mouseX + 10, mouseY, 1, Fern::Colors::RED);
-            Fern::Canvas::drawLine(mouseX, mouseY - 10, mouseX, mouseY + 10, 1, Fern::Colors::RED);
+            Fern::Draw::line(mouseX - 10, mouseY, mouseX + 10, mouseY, 1, Fern::Colors::Red);
+            Fern::Draw::line(mouseX, mouseY - 10, mouseX, mouseY + 10, 1, Fern::Colors::Red);
         }
         
         // Draw click trail
         for (const auto& point : clickPoints) {
-            Fern::Canvas::drawCircle(point.x, point.y, 5, Fern::Colors::GREEN);
+            Fern::Draw::circle(point.x, point.y, 5, Fern::Colors::Green);
         }
         
         // Draw instructions
-        Fern::Canvas::drawText("Move mouse to see crosshair", 10, 550, Fern::Colors::GRAY);
-        Fern::Canvas::drawText("Click to leave green dots", 10, 575, Fern::Colors::GRAY);
+        Fern::DrawText::drawText("Move mouse to see crosshair", 10, 550, 1, Fern::Colors::Gray);
+        Fern::DrawText::drawText("Click to leave green dots", 10, 575, 1, Fern::Colors::Gray);
     }
     
-    void updateMouse(int x, int y) {
+    void updateMouse(int x, int y, bool down) {
         mouseX = x;
         mouseY = y;
+        mouseDown = down;
     }
     
-    void handleClick(bool down) {
-        mouseDown = down;
-        if (down) {
-            clickPoints.push_back({mouseX, mouseY});
-            
-            // Limit trail length
-            if (clickPoints.size() > 50) {
-                clickPoints.erase(clickPoints.begin());
-            }
+    void handleClick() {
+        clickPoints.push_back({mouseX, mouseY});
+        
+        // Limit trail length
+        if (clickPoints.size() > 50) {
+            clickPoints.erase(clickPoints.begin());
         }
     }
 };
@@ -321,18 +309,14 @@ int main() {
     
     MouseDemo demo;
     
-    // Set up input handling
-    auto renderer = Fern::createRenderer();
-    renderer->setMouseCallback([&demo](int x, int y) {
-        demo.updateMouse(x, y);
-    });
-    
-    renderer->setClickCallback([&demo](bool down) {
-        demo.handleClick(down);
-    });
-    
-    // Set up rendering
+    // Read input, then draw, once per frame
     Fern::setDrawCallback([&demo]() {
+        const auto& input = Fern::Input::getState();
+        demo.updateMouse(input.mouseX, input.mouseY, input.mouseDown);
+        if (input.mouseClicked) {
+            demo.handleClick();
+        }
+        
         demo.draw();
     });
     
@@ -356,33 +340,33 @@ private:
     
 public:
     void draw() {
-        Fern::Canvas::fill(0xFF1a1a1a);
+        Fern::Draw::fill(0xFF1a1a1a);
         
         // Draw title
-        Fern::Canvas::drawText("Keyboard Input Demo", 10, 10, Fern::Colors::WHITE);
+        Fern::DrawText::drawText("Keyboard Input Demo", 10, 10, 2, Fern::Colors::White);
         
         // Draw input field
-        Fern::Canvas::drawRect(10, 50, 500, 30, Fern::Colors::DARK_GRAY);
-        Fern::Canvas::drawText("Type here: " + inputText, 15, 60, Fern::Colors::WHITE);
+        Fern::Draw::rect(10, 50, 500, 30, Fern::Colors::DarkGray);
+        Fern::DrawText::drawText(("Type here: " + inputText).c_str(), 15, 60, 1, Fern::Colors::White);
         
         // Draw cursor
         if (showCursor) {
             int cursorX = 15 + (inputText.length() * 8) + 80; // Approximate text width
-            Fern::Canvas::drawLine(cursorX, 55, cursorX, 75, 1, Fern::Colors::WHITE);
+            Fern::Draw::line(cursorX, 55, cursorX, 75, 1, Fern::Colors::White);
         }
         
         // Draw pressed keys
-        Fern::Canvas::drawText("Pressed keys:", 10, 100, Fern::Colors::CYAN);
+        Fern::DrawText::drawText("Pressed keys:", 10, 100, 1, Fern::Colors::Cyan);
         int y = 130;
         for (const auto& key : pressedKeys) {
-            Fern::Canvas::drawText("- " + key, 10, y, Fern::Colors::YELLOW);
+            Fern::DrawText::drawText(("- " + key).c_str(), 10, y, 1, Fern::Colors::Yellow);
             y += 20;
         }
         
         // Draw instructions
-        Fern::Canvas::drawText("Type to add text", 10, 400, Fern::Colors::GRAY);
-        Fern::Canvas::drawText("Backspace to delete", 10, 420, Fern::Colors::GRAY);
-        Fern::Canvas::drawText("Escape to clear", 10, 440, Fern::Colors::GRAY);
+        Fern::DrawText::drawText("Type to add text", 10, 400, 1, Fern::Colors::Gray);
+        Fern::DrawText::drawText("Backspace to delete", 10, 420, 1, Fern::Colors::Gray);
+        Fern::DrawText::drawText("Escape to clear", 10, 440, 1, Fern::Colors::Gray);
     }
     
     void handleKeyPress(Fern::KeyCode key) {
@@ -399,8 +383,6 @@ public:
             }
         } else if (key == Fern::KeyCode::Escape) {
             inputText.clear();
-        } else if (key == Fern::KeyCode::Space) {
-            inputText += " ";
         }
         // Add more key handling as needed
     }
@@ -433,23 +415,19 @@ int main() {
     
     KeyboardDemo demo;
     
-    // Set up input handling
-    auto renderer = Fern::createRenderer();
-    renderer->setKeyCallback([&demo](Fern::KeyCode key, bool pressed) {
-        if (pressed) {
-            demo.handleKeyPress(key);
-        }
-    });
-    
-    renderer->setTextInputCallback([&demo](const std::string& text) {
-        demo.handleTextInput(text);
-    });
-    
     // Cursor blinking timer (simplified)
     int frameCount = 0;
     
-    // Set up rendering
+    // Read input, then draw, once per frame
     Fern::setDrawCallback([&demo, &frameCount]() {
+        const auto& input = Fern::Input::getState();
+        if (input.keyPressed) {
+            demo.handleKeyPress(input.lastKeyPressed);
+        }
+        if (input.hasTextInput) {
+            demo.handleTextInput(input.textInput);
+        }
+        
         demo.draw();
         
         // Blink cursor every 30 frames
@@ -498,37 +476,37 @@ public:
     }
     
     void draw() {
-        Fern::Canvas::fill(0xFF1a1a1a);
+        Fern::Draw::fill(0xFF1a1a1a);
         
         // Draw title
-        Fern::Canvas::drawText("Animation Demo", 10, 10, Fern::Colors::WHITE);
+        Fern::DrawText::drawText("Animation Demo", 10, 10, 2, Fern::Colors::White);
         
         // Bouncing ball
-        Fern::Canvas::drawCircle(100, bounceY, 20, Fern::Colors::RED);
-        Fern::Canvas::drawText("Bouncing Ball", 50, 250, Fern::Colors::WHITE);
+        Fern::Draw::circle(100, bounceY, 20, Fern::Colors::Red);
+        Fern::DrawText::drawText("Bouncing Ball", 50, 250, 1, Fern::Colors::White);
         
         // Sine wave animation
         int centerX = 300;
         int centerY = 150;
         int waveX = centerX + static_cast<int>(std::sin(time * 2.0f) * 100);
-        Fern::Canvas::drawCircle(waveX, centerY, 15, Fern::Colors::BLUE);
-        Fern::Canvas::drawText("Sine Wave", 250, 250, Fern::Colors::WHITE);
+        Fern::Draw::circle(waveX, centerY, 15, Fern::Colors::Blue);
+        Fern::DrawText::drawText("Sine Wave", 250, 250, 1, Fern::Colors::White);
         
         // Pulsing effect
         int pulseRadius = 20 + static_cast<int>(std::sin(time * 4.0f) * 10);
-        Fern::Canvas::drawCircle(500, 150, pulseRadius, Fern::Colors::GREEN);
-        Fern::Canvas::drawText("Pulsing Circle", 450, 250, Fern::Colors::WHITE);
+        Fern::Draw::circle(500, 150, pulseRadius, Fern::Colors::Green);
+        Fern::DrawText::drawText("Pulsing Circle", 450, 250, 1, Fern::Colors::White);
         
         // Color animation
         uint8_t colorComponent = static_cast<uint8_t>(128 + std::sin(time * 3.0f) * 127);
         uint32_t animatedColor = (0xFF << 24) | (colorComponent << 16) | (0x80 << 8) | 0x80;
-        Fern::Canvas::drawRect(50, 300, 100, 100, animatedColor);
-        Fern::Canvas::drawText("Color Animation", 50, 420, Fern::Colors::WHITE);
+        Fern::Draw::rect(50, 300, 100, 100, animatedColor);
+        Fern::DrawText::drawText("Color Animation", 50, 420, 1, Fern::Colors::White);
         
         // Moving rectangle
         int moveX = 200 + static_cast<int>(std::sin(time * 1.5f) * 150);
-        Fern::Canvas::drawRect(moveX, 300, 50, 50, Fern::Colors::YELLOW);
-        Fern::Canvas::drawText("Moving Rectangle", 250, 420, Fern::Colors::WHITE);
+        Fern::Draw::rect(moveX, 300, 50, 50, Fern::Colors::Yellow);
+        Fern::DrawText::drawText("Moving Rectangle", 250, 420, 1, Fern::Colors::White);
     }
 };
 
@@ -564,10 +542,10 @@ Basic layout concepts:
 class LayoutDemo {
 public:
     void draw() {
-        Fern::Canvas::fill(0xFF1a1a1a);
+        Fern::Draw::fill(0xFF1a1a1a);
         
         // Draw title
-        Fern::Canvas::drawText("Layout Demo", 10, 10, Fern::Colors::WHITE);
+        Fern::DrawText::drawText("Layout Demo", 10, 10, 2, Fern::Colors::White);
         
         // Grid layout
         drawGrid();
@@ -581,7 +559,7 @@ public:
     
 private:
     void drawGrid() {
-        Fern::Canvas::drawText("Grid Layout:", 10, 50, Fern::Colors::CYAN);
+        Fern::DrawText::drawText("Grid Layout:", 10, 50, 1, Fern::Colors::Cyan);
         
         int startX = 10;
         int startY = 70;
@@ -593,44 +571,44 @@ private:
                 int x = startX + col * (cellSize + spacing);
                 int y = startY + row * (cellSize + spacing);
                 
-                uint32_t color = (row + col) % 2 == 0 ? Fern::Colors::BLUE : Fern::Colors::GREEN;
-                Fern::Canvas::drawRect(x, y, cellSize, cellSize, color);
+                uint32_t color = (row + col) % 2 == 0 ? Fern::Colors::Blue : Fern::Colors::Green;
+                Fern::Draw::rect(x, y, cellSize, cellSize, color);
             }
         }
     }
     
     void drawCenteredElements() {
-        Fern::Canvas::drawText("Centered Elements:", 10, 250, Fern::Colors::CYAN);
+        Fern::DrawText::drawText("Centered Elements:", 10, 250, 1, Fern::Colors::Cyan);
         
         int centerX = 400;
         int centerY = 350;
         
         // Large centered rectangle
-        Fern::Canvas::drawRect(centerX - 100, centerY - 50, 200, 100, Fern::Colors::RED);
+        Fern::Draw::rect(centerX - 100, centerY - 50, 200, 100, Fern::Colors::Red);
         
         // Small centered circle
-        Fern::Canvas::drawCircle(centerX, centerY, 20, Fern::Colors::YELLOW);
+        Fern::Draw::circle(centerX, centerY, 20, Fern::Colors::Yellow);
         
         // Centered text (approximate)
-        Fern::Canvas::drawText("Centered", centerX - 40, centerY - 5, Fern::Colors::BLACK);
+        Fern::DrawText::drawText("Centered", centerX - 40, centerY - 5, 1, Fern::Colors::Black);
     }
     
     void drawAlignedElements() {
-        Fern::Canvas::drawText("Aligned Elements:", 10, 450, Fern::Colors::CYAN);
+        Fern::DrawText::drawText("Aligned Elements:", 10, 450, 1, Fern::Colors::Cyan);
         
         int baseY = 480;
         
         // Left aligned
-        Fern::Canvas::drawRect(10, baseY, 80, 30, Fern::Colors::BLUE);
-        Fern::Canvas::drawText("Left", 15, baseY + 10, Fern::Colors::WHITE);
+        Fern::Draw::rect(10, baseY, 80, 30, Fern::Colors::Blue);
+        Fern::DrawText::drawText("Left", 15, baseY + 10, 1, Fern::Colors::White);
         
         // Center aligned
-        Fern::Canvas::drawRect(360, baseY, 80, 30, Fern::Colors::GREEN);
-        Fern::Canvas::drawText("Center", 370, baseY + 10, Fern::Colors::WHITE);
+        Fern::Draw::rect(360, baseY, 80, 30, Fern::Colors::Green);
+        Fern::DrawText::drawText("Center", 370, baseY + 10, 1, Fern::Colors::White);
         
         // Right aligned
-        Fern::Canvas::drawRect(710, baseY, 80, 30, Fern::Colors::RED);
-        Fern::Canvas::drawText("Right", 720, baseY + 10, Fern::Colors::WHITE);
+        Fern::Draw::rect(710, baseY, 80, 30, Fern::Colors::Red);
+        Fern::DrawText::drawText("Right", 720, baseY + 10, 1, Fern::Colors::White);
     }
 };
 
@@ -655,6 +633,8 @@ A comprehensive example combining multiple concepts:
 ```cpp
 #include <fern/fern.hpp>
 #include <chrono>
+#include <cmath>
+#include <cstdlib>
 #include <vector>
 #include <string>
 
@@ -683,10 +663,10 @@ private:
 public:
     BasicApp() {
         // Initialize buttons
-        buttons.emplace_back(50, 100, 100, 40, "Counter++", Fern::Colors::BLUE);
-        buttons.emplace_back(170, 100, 100, 40, "Reset", Fern::Colors::RED);
-        buttons.emplace_back(290, 100, 100, 40, "Animate", Fern::Colors::GREEN);
-        buttons.emplace_back(410, 100, 100, 40, "Clear", Fern::Colors::YELLOW);
+        buttons.emplace_back(50, 100, 100, 40, "Counter++", Fern::Colors::Blue);
+        buttons.emplace_back(170, 100, 100, 40, "Reset", Fern::Colors::Red);
+        buttons.emplace_back(290, 100, 100, 40, "Animate", Fern::Colors::Green);
+        buttons.emplace_back(410, 100, 100, 40, "Clear", Fern::Colors::Yellow);
     }
     
     void update(float deltaTime) {
@@ -697,23 +677,23 @@ public:
     
     void draw() {
         // Clear screen
-        Fern::Canvas::fill(0xFF1a1a1a);
+        Fern::Draw::fill(0xFF1a1a1a);
         
         // Draw title
-        Fern::Canvas::drawText("Basic Fern Application", 10, 10, Fern::Colors::WHITE);
+        Fern::DrawText::drawText("Basic Fern Application", 10, 10, 2, Fern::Colors::White);
         
         // Draw counter
         std::string counterText = "Counter: " + std::to_string(counter);
-        Fern::Canvas::drawText(counterText, 10, 40, Fern::Colors::CYAN);
+        Fern::DrawText::drawText(counterText.c_str(), 10, 40, 1, Fern::Colors::Cyan);
         
         // Draw status
-        Fern::Canvas::drawText("Status: " + status, 10, 70, Fern::Colors::YELLOW);
+        Fern::DrawText::drawText(("Status: " + status).c_str(), 10, 70, 1, Fern::Colors::Yellow);
         
         // Draw buttons
         for (const auto& button : buttons) {
-            uint32_t color = button.pressed ? Fern::Colors::DARK_GRAY : button.color;
-            Fern::Canvas::drawRect(button.x, button.y, button.width, button.height, color);
-            Fern::Canvas::drawText(button.text, button.x + 10, button.y + 15, Fern::Colors::WHITE);
+            uint32_t color = button.pressed ? Fern::Colors::DarkGray : button.color;
+            Fern::Draw::rect(button.x, button.y, button.width, button.height, color);
+            Fern::DrawText::drawText(button.text.c_str(), button.x + 10, button.y + 15, 1, Fern::Colors::White);
         }
         
         // Draw animation if enabled
@@ -722,8 +702,8 @@ public:
         }
         
         // Draw help text
-        Fern::Canvas::drawText("Click buttons to interact", 10, 500, Fern::Colors::GRAY);
-        Fern::Canvas::drawText("Press ESC to exit", 10, 520, Fern::Colors::GRAY);
+        Fern::DrawText::drawText("Click buttons to interact", 10, 500, 1, Fern::Colors::Gray);
+        Fern::DrawText::drawText("Press ESC to exit", 10, 520, 1, Fern::Colors::Gray);
     }
     
     void handleClick(int x, int y) {
@@ -770,17 +750,17 @@ private:
             int x = centerX + static_cast<int>(std::cos(angle) * 100);
             int y = centerY + static_cast<int>(std::sin(angle) * 100);
             
-            uint32_t color = (i % 3 == 0) ? Fern::Colors::RED : 
-                           (i % 3 == 1) ? Fern::Colors::GREEN : Fern::Colors::BLUE;
+            uint32_t color = (i % 3 == 0) ? Fern::Colors::Red : 
+                           (i % 3 == 1) ? Fern::Colors::Green : Fern::Colors::Blue;
             
-            Fern::Canvas::drawCircle(x, y, 15, color);
+            Fern::Draw::circle(x, y, 15, color);
         }
         
         // Center circle
-        Fern::Canvas::drawCircle(centerX, centerY, 20, Fern::Colors::WHITE);
+        Fern::Draw::circle(centerX, centerY, 20, Fern::Colors::White);
         
         // Animation label
-        Fern::Canvas::drawText("Animation Running", centerX - 70, centerY + 50, Fern::Colors::WHITE);
+        Fern::DrawText::drawText("Animation Running", centerX - 70, centerY + 50, 1, Fern::Colors::White);
     }
 };
 
@@ -790,24 +770,17 @@ int main() {
     BasicApp app;
     auto lastTime = std::chrono::steady_clock::now();
     
-    // Set up input handling
-    auto renderer = Fern::createRenderer();
-    renderer->setClickCallback([&app](bool down) {
-        if (down) {
-            auto& input = Fern::Input::getState();
+    // Read input, update and draw, once per frame
+    Fern::setDrawCallback([&app, &lastTime]() {
+        const auto& input = Fern::Input::getState();
+        if (input.mouseClicked) {
             app.handleClick(input.mouseX, input.mouseY);
         }
-    });
-    
-    renderer->setKeyCallback([](Fern::KeyCode key, bool pressed) {
-        if (key == Fern::KeyCode::Escape && pressed) {
+        if (input.isKeyJustPressed(Fern::KeyCode::Escape)) {
             // Exit application
-            exit(0);
+            std::exit(0);
         }
-    });
-    
-    // Set up rendering
-    Fern::setDrawCallback([&app, &lastTime]() {
+        
         // Calculate delta time
         auto currentTime = std::chrono::steady_clock::now();
         float deltaTime = std::chrono::duration<float>(currentTime - lastTime).count();
@@ -831,13 +804,12 @@ int main() {
 
 ### 2. **Rendering**
 - `Fern::setDrawCallback()` defines what to draw each frame
-- `Fern::Canvas::fill()` clears the screen
+- `Fern::Draw::fill()` clears the screen
 - Drawing functions for shapes, text, and graphics
 
 ### 3. **Input Handling**
-- Mouse callbacks for position and clicks
-- Keyboard callbacks for key presses and text input
-- Input state management
+- `Fern::Input::getState()` returns the mouse position, clicks, key presses and typed text for the current frame
+- Read it inside the draw callback, before drawing
 
 ### 4. **Animation**
 - Time-based animations using delta time
@@ -862,10 +834,10 @@ After mastering these basics, you can:
 ## Related Documentation
 
 - [Interactive Examples](interactive.md)
-- [Widget Documentation](../widgets/)
-- [Layout System](../layout/)
-- [Input Handling](../input/)
-- [Graphics & Styling](../graphics/)
+- [Widget Documentation](../core/widget-system.md)
+- [Layout System](../layout/overview.md)
+- [Input Handling](../input/input-handling.md)
+- [Graphics & Styling](../graphics/primitives.md)
 
 ---
 

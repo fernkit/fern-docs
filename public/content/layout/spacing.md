@@ -34,59 +34,43 @@ bool handleInput(const InputState& input) override; // Returns false (no interac
 
 ### Fixed Spacing Between Widgets
 ```cpp
-#include "fern/fern.hpp"
+#include <fern/fern.hpp>
+
 using namespace Fern;
 
 int main() {
-    initWindow(800, 600, "Spacing Example");
-    
-    auto text1 = Text("First Widget", 0, 0, 200, 30);
-    auto text2 = Text("Second Widget", 0, 0, 200, 30);
-    
-    // Add 20px vertical spacing between widgets
-    auto column = Column({
-        text1,
-        SizedBox(0, 20),  // 20px vertical space
-        text2
+    Fern::initialize();
+
+    // 20px of vertical space between two lines of text
+    Column({
+        Text(Point(0, 0), "First Widget", 2, Colors::White, false),
+        SizedBox(0, 20),
+        Text(Point(0, 0), "Second Widget", 2, Colors::White, false)
     }, true);
-    
-    // Main loop
-    while (isRunning()) {
-        clear();
-        updateWidgets();
-        present();
-    }
-    
-    return 0;
+
+    Fern::setDrawCallback([] { Draw::fill(Colors::Black); });
+    Fern::startRenderLoop();
 }
 ```
 
 ### Horizontal Spacing
 ```cpp
-#include "fern/fern.hpp"
+#include <fern/fern.hpp>
+
 using namespace Fern;
 
 int main() {
-    initWindow(800, 600, "Horizontal Spacing Example");
-    
-    auto button1 = Button("Button 1", 0, 0, 100, 40);
-    auto button2 = Button("Button 2", 0, 0, 100, 40);
-    
-    // Add 30px horizontal spacing between buttons
-    auto row = Row({
-        button1,
-        SizedBox(30, 0),  // 30px horizontal space
-        button2
+    Fern::initialize();
+
+    // 30px of horizontal space between two buttons
+    Row({
+        Button(ButtonConfig(0, 0, 150, 40, "Button 1"), false),
+        SizedBox(30, 0),
+        Button(ButtonConfig(0, 0, 150, 40, "Button 2"), false)
     }, true);
-    
-    // Main loop
-    while (isRunning()) {
-        clear();
-        updateWidgets();
-        present();
-    }
-    
-    return 0;
+
+    Fern::setDrawCallback([] { Draw::fill(Colors::Black); });
+    Fern::startRenderLoop();
 }
 ```
 
@@ -95,49 +79,49 @@ int main() {
 ### 1. Menu Item Spacing
 ```cpp
 auto menuItems = Column({
-    Button("New File", 0, 0, 150, 35),
+    Button(ButtonConfig(0, 0, 180, 35, "New File"), false),
     SizedBox(0, 5),
-    Button("Open File", 0, 0, 150, 35),
+    Button(ButtonConfig(0, 0, 200, 35, "Open File"), false),
     SizedBox(0, 5),
-    Button("Save File", 0, 0, 150, 35),
+    Button(ButtonConfig(0, 0, 200, 35, "Save File"), false),
     SizedBox(0, 10),  // Larger space for separator
-    Button("Exit", 0, 0, 150, 35)
+    Button(ButtonConfig(0, 0, 150, 35, "Exit"), false)
 }, true);
 ```
 
 ### 2. Form Field Spacing
 ```cpp
 auto loginForm = Column({
-    Text("Username:", 0, 0, 100, 25),
+    Text(Point(0, 0), "Username:", 2, Colors::White, false),
     SizedBox(0, 5),
-    TextInput("Enter username", 0, 0, 200, 30),
+    TextInput(TextInputConfig(0, 0, 200, 30).placeholder("Enter username"), false),
     SizedBox(0, 15),
-    Text("Password:", 0, 0, 100, 25),
+    Text(Point(0, 0), "Password:", 2, Colors::White, false),
     SizedBox(0, 5),
-    TextInput("Enter password", 0, 0, 200, 30),
+    TextInput(TextInputConfig(0, 0, 200, 30).placeholder("Enter password"), false),
     SizedBox(0, 20),
-    Button("Login", 0, 0, 100, 35)
+    Button(ButtonConfig(0, 0, 120, 35, "Login"), false)
 }, true);
 ```
 
 ### 3. Button Group Spacing
 ```cpp
 auto buttonGroup = Row({
-    Button("Save", 0, 0, 80, 30),
+    Button(ButtonConfig(0, 0, 100, 35, "Save"), false),
     SizedBox(10, 0),
-    Button("Cancel", 0, 0, 80, 30),
+    Button(ButtonConfig(0, 0, 140, 35, "Cancel"), false),
     SizedBox(10, 0),
-    Button("Help", 0, 0, 80, 30)
+    Button(ButtonConfig(0, 0, 100, 35, "Help"), false)
 }, true);
 ```
 
-### 4. Creating Flexible Layouts
+### 4. Toolbars
 ```cpp
-// Push content to the right with expandable space
+// A fixed gap between the title and a button
 auto toolbar = Row({
-    Text("App Title", 0, 0, 100, 30),
-    SizedBox(200, 0),  // Fixed space
-    Button("Settings", 0, 0, 80, 30)
+    Text(Point(0, 0), "App Title", 2, Colors::White, false),
+    SizedBox(200, 0),
+    Button(ButtonConfig(0, 0, 180, 35, "Settings"), false)
 }, true);
 ```
 
@@ -204,14 +188,14 @@ auto ui = Column({
 ```cpp
 // Use spacing within nested layouts
 auto cardContent = Column({
-    Text("Card Title", 0, 0, 200, 25),
+    Text(Point(0, 0), "Card Title", 2, Colors::White, false),
     SizedBox(0, 10),
-    Text("Card description", 0, 0, 200, 20),
+    Text(Point(0, 0), "Card description", 1, Colors::White, false),
     SizedBox(0, 15),
     Row({
-        Button("OK", 0, 0, 60, 30),
+        Button(ButtonConfig(0, 0, 60, 35, "OK"), false),
         SizedBox(10, 0),
-        Button("Cancel", 0, 0, 60, 30)
+        Button(ButtonConfig(0, 0, 140, 35, "Cancel"), false)
     })
 });
 ```
@@ -306,7 +290,6 @@ auto layout = Column(items);
 - [`Padding`](padding.md) - For adding space around widgets
 - [`Column`](column.md) - For vertical layouts that benefit from spacing
 - [`Row`](row.md) - For horizontal layouts with spacing between elements
-- [`Container`](../widgets/container.md) - For more complex spacing and styling
 - [`Expanded`](expanded.md) - For flexible space that expands to fill available area
 
 ## Performance Notes

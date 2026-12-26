@@ -283,8 +283,7 @@ assets/
 
 ### How Components Connect
 
-```cpp
-// Typical application structure:
+```
 Application
 ├── WidgetManager        // Manages widget lifecycle
 ├── Canvas              // Provides drawing context
@@ -312,4 +311,3 @@ This project structure promotes:
 - **Cross-platform** - Platform abstraction where needed
 - **Documentation** - Comprehensive guides and examples
 
-For questions about the project structure or suggestions for improvements, see the [Contributing Guide](development/contributing.md).

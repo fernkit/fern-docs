@@ -49,7 +49,7 @@ auto centerWidget = std::make_shared<CenterWidget>(
 );
 
 // Add child widget
-auto button = Button(ButtonConfig(0, 0, 200, 50).text("Centered Button"));
+auto button = Button(ButtonConfig(0, 0, 200, 50, "Centered Button"));
 centerWidget->add(button);
 
 // The button will be automatically centered within the 400x300 area
@@ -84,7 +84,7 @@ centerWidget->add(column);  // Centers the entire column
 // childY = parentY + (parentHeight - childHeight) / 2
 
 auto centerWidget = std::make_shared<CenterWidget>(0, 0, 400, 300);
-auto button = Button(ButtonConfig(0, 0, 100, 40).text("Button"));
+auto button = Button(ButtonConfig(0, 0, 100, 40, "Button"));
 
 centerWidget->add(button);
 // Button will be positioned at (150, 130) to center it in 400x300 area
@@ -106,7 +106,7 @@ centerWidget->add(textWidget);
 ```cpp
 // Center a button
 auto buttonCenter = std::make_shared<CenterWidget>(0, 0, 400, 200);
-buttonCenter->add(Button(ButtonConfig(0, 0, 150, 50).text("Centered Button")));
+buttonCenter->add(Button(ButtonConfig(0, 0, 150, 50, "Centered Button")));
 
 // Center a text widget
 auto textCenter = std::make_shared<CenterWidget>(0, 0, 400, 100);
@@ -117,7 +117,7 @@ auto layoutCenter = std::make_shared<CenterWidget>(0, 0, 600, 400);
 auto complexLayout = Column({
     Text(Point(0, 0), "Title", 3, Colors::Yellow),
     SizedBox(0, 20),
-    Button(ButtonConfig(0, 0, 200, 40).text("Action"))
+    Button(ButtonConfig(0, 0, 200, 40, "Action"))
 });
 layoutCenter->add(complexLayout);
 ```
@@ -160,7 +160,7 @@ void createResponsiveCenter() {
 auto centerWidget = std::make_shared<CenterWidget>(0, 0, 400, 300);
 auto complexContent = Column({
     Text(Point(0, 0), "Title", 3, Colors::White),
-    Button(ButtonConfig(0, 0, 200, 40).text("Action"))
+    Button(ButtonConfig(0, 0, 200, 40, "Action"))
 });
 centerWidget->add(complexContent);
 
@@ -288,7 +288,8 @@ auto getDialogCenter = []() {
    // Pre-calculate child dimensions for better performance
    auto child = Column({...});  // Complex layout
    // Let child calculate its size first
-   centerWidget->add(child);
+   auto center = std::make_shared<CenterWidget>(0, 0, screenWidth, screenHeight);
+   center->add(child);
    ```
 
 ### Debugging
@@ -297,7 +298,7 @@ auto getDialogCenter = []() {
 // Debug center widget dimensions and child positioning
 #ifdef DEBUG
     auto centerWidget = std::make_shared<CenterWidget>(0, 0, 400, 300);
-    auto child = Button(ButtonConfig(0, 0, 200, 50).text("Debug"));
+    auto child = Button(ButtonConfig(0, 0, 200, 50, "Debug"));
     centerWidget->add(child);
     
     std::cout << "Center: " << centerWidget->getX() << ", " << centerWidget->getY() 

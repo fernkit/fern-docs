@@ -585,7 +585,7 @@ Dropdowns work well with other widgets:
 
 ```cpp
 // Dropdown with apply button
-auto applyButton = Button(ButtonConfig(x, y, "Apply"));
+auto applyButton = Button(ButtonConfig(x, y, 120, 40, "Apply"));
 applyButton->onClick.connect([=]() {
     const auto* selectedItem = dropdown->getSelectedItem();
     if (selectedItem) {

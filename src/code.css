@@ -1,0 +1,80 @@
+/* Every rule here sits under .code-block, so it cannot affect other code on the site. */
+.code-block {
+  position: relative;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--code-border);
+  border-radius: 6px;
+  background: var(--code-bg);
+  color: var(--code-text);
+}
+
+.code-block-title {
+  height: 40px;
+  padding: 0 16px;
+  border-bottom: 1px solid var(--code-border);
+  color: var(--code-muted);
+  font: 500 13px/40px 'JetBrains Mono', Menlo, Consolas, monospace;
+}
+
+.code-block pre {
+  margin: 0;
+  padding: 16px;
+  overflow-x: auto;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  font: 400 13px/1.65 'JetBrains Mono', Menlo, Consolas, monospace;
+}
+
+.code-block pre:focus-visible {
+  outline: 2px solid var(--code-function);
+  outline-offset: -2px;
+}
+
+.code-block code {
+  padding: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-variant-ligatures: none;
+  white-space: pre;
+  tab-size: 4;
+}
+
+.code-block-copy {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 8px;
+  border-radius: 4px;
+  background: var(--code-bg);
+  color: var(--code-muted);
+  font-size: 12px;
+}
+
+.code-block-copy:hover,
+.code-block-copy:focus-visible {
+  color: var(--code-text);
+}
+
+/* On small screens the button gets a line of its own, so it does not cover the code. */
+@media (max-width: 640px) {
+  .code-block > pre:first-child { padding-top: 38px; }
+}
+
+.code-block .token.comment { color: var(--code-muted); }
+.code-block .token.keyword,
+.code-block .token.directive { color: var(--code-keyword); }
+.code-block .token.function,
+.code-block .token.class-name { color: var(--code-function); }
+.code-block .token.string,
+.code-block .token.char { color: var(--code-string); }
+.code-block .token.number,
+.code-block .token.boolean,
+.code-block .token.constant { color: var(--code-number); }

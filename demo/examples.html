@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex">
+    <title>Fern example</title>
+    <style>
+        html, body { margin: 0; height: 100%; overflow: hidden; background: #000; }
+        #app { position: absolute; left: 50%; top: 0; width: 320px; transform-origin: 0 0; }
+        canvas { display: block; background: #000; image-rendering: pixelated; }
+        /* Fern draws its widgets on a canvas, which keyboards and screen readers
+           cannot reach. These real controls sit over the drawn ones for them. */
+        #controls * {
+            position: absolute; box-sizing: border-box; margin: 0; padding: 0; border: 0; border-radius: 4px;
+            appearance: none; background: none; color: transparent; caret-color: transparent;
+            font-size: 16px; pointer-events: none;
+        }
+        #controls ::-webkit-slider-thumb { appearance: none; opacity: 0; }
+        #controls ::-moz-range-thumb { opacity: 0; }
+        #controls ::selection { background: none; }
+        #controls :focus-visible { outline: 2px solid #f4ebdd; outline-offset: 3px; }
+        @media (pointer: coarse) {
+            #controls input[type=text] { pointer-events: auto; }
+            #controls input[type=text]:focus-visible { outline: 0; }
+        }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <canvas id="canvas" width="320" height="100" aria-hidden="true"></canvas>
+        <div id="controls"></div>
+    </div>
+    <script src="page.js"></script>
+    <script>
+        // The place of each control, as it is in examples.cpp: x, y, width and height.
+        var controls = {
+            'widgets/button': [['button', 'Click me', 80, 28, 160, 44]],
+            'widgets/text-input': [['text', 'Your name', 40, 24, 240, 36]],
+            'widgets/slider': [['range', 'Volume', 40, 28, 240, 20]],
+            'widgets/dropdown': [['select', 'Color', 30, 24, 150, 36, ['Coral', 'Gold', 'Lime']]],
+            'widgets/radio-button': [['button', 'Small', 30, 24, 16, 16], ['button', 'Medium', 30, 57, 16, 16], ['button', 'Large', 30, 90, 16, 16]],
+            'widgets/progress-bar': [['button', 'Add ten', 40, 66, 240, 40]],
+            'widgets/circular-indicator': [['range', 'Progress', 150, 55, 140, 20]],
+            'widgets/circle': [['button', 'Grow the circle', 140, 40, 40, 40]],
+            'layout/row': [['button', 'Next alignment', 40, 90, 240, 40]],
+            'input/signals': [['button', 'Coral', 20, 80, 130, 36], ['button', 'Gold', 170, 80, 130, 36]]
+        };
+        var name = new URLSearchParams(location.search).get('page');
+        var app = document.getElementById('app');
+        var page = fernPage({});
+        Module.arguments = [name];
+
+        function fit() {
+            var scale = Math.min(1.5, innerWidth / 320);
+            if (innerWidth < 480) scale = Math.min(1, scale);
+            app.style.transform = 'scale(' + scale + ') translateX(-50%)';
+        }
+        fit();
+        new ResizeObserver(fit).observe(document.documentElement);
+
+        (controls[name] || []).forEach(function (spec) {
+            var type = spec[0], x = spec[2], y = spec[3], width = spec[4], height = spec[5];
+            var middle = y + height / 2;
+            var control = document.createElement(type === 'button' || type === 'select' ? type : 'input');
+            control.setAttribute('aria-label', spec[1]);
+            control.style.cssText = 'left:' + x + 'px;top:' + y + 'px;width:' + width + 'px;height:' + height + 'px';
+            if (type === 'button') {
+                control.onclick = function () { page.click(x + width / 2, middle); control.focus(); };
+            } else if (type === 'range') {
+                control.type = 'range';
+                control.step = 5;
+                control.value = name === 'widgets/slider' ? 50 : 60;
+                page.range(control, function () { return [x, middle, width]; });
+            } else if (type === 'select') {
+                spec[6].forEach(function (item) { control.add(new Option(item)); });
+                control.onchange = function () {
+                    var item = control.selectedIndex;
+                    page.click(x + 20, middle);
+                    setTimeout(function () { page.click(x + 20, y + height * (item + 1.5)); control.focus(); }, 80);
+                };
+            } else {
+                control.type = 'text';
+                control.maxLength = 9;
+                control.autocomplete = 'off';
+                control.spellcheck = false;
+                page.type(control, function () { return [x + 20, middle]; });
+            }
+            document.getElementById('controls').appendChild(control);
+        });
+    </script>
+    {{{ SCRIPT }}}
+</body>
+</html>

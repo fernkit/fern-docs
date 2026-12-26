@@ -4,7 +4,9 @@ The Padding layout widget adds space around its child widget, creating visual br
 
 ## Overview
 
-The `PaddingWidget` wraps a single child widget and adds padding on all sides. It's commonly used to create margins around widgets or to provide consistent spacing in layouts.
+The `PaddingWidget` wraps a single child widget and adds padding on all sides. The child is resized to fill the space that is left.
+
+The `Padding` function makes a widget as large as the window, so use it for the margin around a whole page. To pad a smaller area, such as a card, create a `PaddingWidget` with its own position and size.
 
 ## API Reference
 
@@ -43,97 +45,76 @@ void add(std::shared_ptr<Widget> child);  // Add child widget (replaces any exis
 
 ### Equal Padding
 ```cpp
-#include "fern/fern.hpp"
+#include <fern/fern.hpp>
+
 using namespace Fern;
 
 int main() {
-    initWindow(800, 600, "Padding Example");
-    
-    // Create a text widget
-    auto text = Text("Hello, World!", 50, 50, 200, 30);
-    
-    // Add 20px padding on all sides
-    auto paddedText = Padding(text, 20, true);
-    
-    // Main loop
-    while (isRunning()) {
-        clear();
-        updateWidgets();
-        present();
-    }
-    
-    return 0;
+    Fern::initialize();
+
+    // A text widget with 20px of padding on every side
+    auto text = Text(Point(0, 0), "Hello, World!", 2, Colors::White, false);
+    Padding(text, 20, true);
+
+    Fern::setDrawCallback([] { Draw::fill(Colors::Black); });
+    Fern::startRenderLoop();
 }
 ```
 
 ### Different Padding Per Side
 ```cpp
-#include "fern/fern.hpp"
+#include <fern/fern.hpp>
+
 using namespace Fern;
 
 int main() {
-    initWindow(800, 600, "Custom Padding Example");
-    
-    // Create a button widget
-    auto button = Button("Click Me!", 100, 100, 120, 40);
-    
-    // Add custom padding: 10px left, 20px top, 10px right, 5px bottom
-    auto paddedButton = Padding(button, 10, 20, 10, 5, true);
-    
-    // Main loop
-    while (isRunning()) {
-        clear();
-        updateWidgets();
-        present();
-    }
-    
-    return 0;
+    Fern::initialize();
+
+    auto button = Button(ButtonConfig(0, 0, 120, 40, "Click Me"), false);
+
+    // 10px left, 20px top, 10px right, 5px bottom.
+    // The button grows to fill the rest of the window.
+    Padding(button, 10, 20, 10, 5, true);
+
+    Fern::setDrawCallback([] { Draw::fill(Colors::Black); });
+    Fern::startRenderLoop();
 }
 ```
 
 ## Common Use Cases
 
-### 1. Card-like Layouts
+### 1. Cards
 ```cpp
-// Create a "card" with padding around content
-auto content = Column({
-    Text("Card Title", 0, 0, 200, 25),
-    Text("Card content goes here...", 0, 0, 200, 20)
-}, true);
+// A 320x110 card with 15px of padding inside
+auto card = std::make_shared<PaddingWidget>(50, 50, 320, 110, 15, 15, 15, 15);
 
-auto card = Padding(content, 15, true);
+card->add(Column({
+    Text(Point(0, 0), "Card Title", 3, Colors::White, false),
+    SizedBox(0, 12),
+    Text(Point(0, 0), "Card content goes here", 1, Colors::LightGray, false)
+}, false, MainAxisAlignment::Start, CrossAxisAlignment::Start));
+
+addWidget(card);
 ```
 
-### 2. Form Layouts
+### 2. Forms
 ```cpp
-// Add spacing around form elements
-auto nameInput = TextInput("Enter your name", 0, 0, 200, 30);
-auto emailInput = TextInput("Enter your email", 0, 0, 200, 30);
-
+// A form with a 20px margin around it
 auto form = Column({
-    Padding(nameInput, 10),
-    Padding(emailInput, 10)
-}, true);
-```
+    TextInput(TextInputConfig(0, 0, 260, 36).placeholder("Your name"), false),
+    SizedBox(0, 10),
+    TextInput(TextInputConfig(0, 0, 260, 36).placeholder("Your email"), false)
+}, false, MainAxisAlignment::Start, CrossAxisAlignment::Start);
 
-### 3. Button Spacing
-```cpp
-// Create consistently spaced buttons
-auto button1 = Button("Save", 0, 0, 80, 30);
-auto button2 = Button("Cancel", 0, 0, 80, 30);
-
-auto buttonRow = Row({
-    Padding(button1, 5),
-    Padding(button2, 5)
-}, true);
+Padding(form, 20, true);
 ```
 
 ## Layout Behavior
 
 ### Size Calculation
-- The PaddingWidget reserves space for the padding values
+- `Padding` uses the size of the window, and `PaddingWidget` uses the size you give it
+- The widget reserves space for the padding values
 - Child widget gets the remaining space: `(width - left - right) × (height - top - bottom)`
-- If the remaining space is negative, the child widget will be clipped
 
 ### Positioning
 - Child widget is positioned at `(x + left, y + top)`
@@ -148,7 +129,7 @@ const int STANDARD_PADDING = 16;
 const int SMALL_PADDING = 8;
 const int LARGE_PADDING = 24;
 
-auto paddedWidget = Padding(widget, STANDARD_PADDING, true);
+auto page = Padding(content, STANDARD_PADDING, true);
 ```
 
 ### 2. Responsive Padding
@@ -158,14 +139,6 @@ int screenWidth = getWidth();
 int padding = screenWidth > 800 ? 20 : 10;
 
 auto responsivePadding = Padding(content, padding, true);
-```
-
-### 3. Nested Padding
-```cpp
-// Combine padding with other layouts
-auto innerContent = Text("Content", 0, 0, 100, 20);
-auto paddedContent = Padding(innerContent, 10);
-auto centeredContent = Center(paddedContent, true);
 ```
 
 ## Visual Examples
@@ -210,7 +183,6 @@ auto centeredContent = Center(paddedContent, true);
 - [`Column`](column.md) - For vertical layouts that can benefit from padded elements
 - [`Row`](row.md) - For horizontal layouts with padded elements
 - [`Center`](center.md) - For centering padded content
-- [`Container`](../widgets/container.md) - For more complex styling and padding options
 
 ## Performance Notes
 

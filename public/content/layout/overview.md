@@ -113,30 +113,39 @@ addWidget(centerWidget);
 
 ### Responsive Design
 ```cpp
+#include <fern/fern.hpp>
+#include <algorithm>
+using namespace Fern;
+
 void setupResponsiveUI() {
     // Clear existing widgets
     WidgetManager::getInstance().clear();
     
     int screenWidth = Fern::getWidth();
     int buttonWidth = std::min(200, screenWidth - 40);
+    auto page = std::make_shared<CenterWidget>(0, 0, screenWidth, Fern::getHeight());
     
     if (screenWidth > 600) {
-        // Wide screen: horizontal layout
-        auto layout = Row({
-            Button(ButtonConfig(0, 0, buttonWidth, 50, "Action 1")),
+        // Wide screen: buttons side by side
+        auto row = std::make_shared<RowWidget>(0, 0, 2 * buttonWidth + 20, 50);
+        row->addAll({
+            Button(ButtonConfig(0, 0, buttonWidth, 50, "Action 1"), false),
             SizedBox(20, 0),
-            Button(ButtonConfig(0, 0, buttonWidth, 50, "Action 2"))
+            Button(ButtonConfig(0, 0, buttonWidth, 50, "Action 2"), false)
         });
-        addWidget(Center(layout, true));
+        page->add(row);
     } else {
-        // Narrow screen: vertical layout
-        auto layout = Column({
-            Button(ButtonConfig(0, 0, buttonWidth, 50, "Action 1")),
+        // Narrow screen: buttons stacked
+        auto column = std::make_shared<ColumnWidget>(0, 0, buttonWidth, 115);
+        column->addAll({
+            Button(ButtonConfig(0, 0, buttonWidth, 50, "Action 1"), false),
             SizedBox(0, 15),
-            Button(ButtonConfig(0, 0, buttonWidth, 50, "Action 2"))
+            Button(ButtonConfig(0, 0, buttonWidth, 50, "Action 2"), false)
         });
-        addWidget(Center(layout, true));
+        page->add(column);
     }
+    
+    addWidget(page);
 }
 
 void draw() {
@@ -227,7 +236,7 @@ void createFormLayout() {
     int width = Fern::getWidth();
     int height = Fern::getHeight();
     auto centerWidget = std::make_shared<CenterWidget>(0, 0, width, height);
-    centerWidget->add(Column(form));
+    centerWidget->add(Column(form, false, MainAxisAlignment::Center));
     
     addWidget(centerWidget);
 }

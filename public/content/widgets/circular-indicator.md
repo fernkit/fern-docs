@@ -1,61 +1,8 @@
-# Circular Indicator Guide
+# Circular Indicator
 
-Progress visualization is one of the most psychologically powerful interface elements - it transforms uncertainty into understanding, anxiety into anticipation. The circular indicator represents the perfect marriage of mathematical precision and human intuition, using the ancient symbolism of the circle to represent completion and wholeness in digital interfaces.
+`CircularIndicator` shows progress as an arc around a circle. It works like the [progress bar](progress-bar.md), with extra settings for the thickness, the starting angle and the direction.
 
-This guide explores not just how to create circular indicators in Fern, but the fascinating psychology of progress visualization, the mathematics of circular arcs, and the design principles that make circular progress indicators so universally understood and emotionally engaging.
-
-## Understanding Circular Progress
-
-### The Psychology of Circular Progress
-
-Circles have deep psychological significance in human perception:
-
-1. **Completeness**: Circles represent wholeness, completion, and cycles in virtually every culture
-2. **Natural Motion**: Circular movement mirrors natural patterns - sun/moon cycles, seasons, life cycles
-3. **Visual Focus**: The circular shape naturally draws the eye to the center, creating focal hierarchy
-4. **Progress Intuition**: The "filled" portion immediately communicates how much work is complete
-5. **Anticipation Building**: Seeing progress approach completion creates positive anticipation
-
-```cpp
-// A circular indicator at 75% completion immediately communicates:
-// - 3/4 of the task is done (mathematical understanding)
-// - "Almost there!" (emotional response)
-// - The remaining effort is manageable (psychological comfort)
-
-auto indicator = CircularIndicator(CircularIndicatorConfig(200, 150, 50)
-    .value(75.0f)                   // 75% complete
-    .range(0.0f, 100.0f));
-```
-
-### Mathematical Foundations
-
-Circular indicators involve several fascinating mathematical concepts:
-
-**Arc Mathematics**:
-- A complete circle represents 360° or 2π radians
-- Progress percentage maps to arc angle: `angle = (progress / 100) * 2π`
-- Arc rendering requires trigonometric calculations for pixel placement
-
-**Coordinate Transformation**:
-```cpp
-// Converting circular coordinates to screen pixels:
-// For a circle at center (cx, cy) with radius r and angle θ:
-int pixelX = cx + r * cos(θ);
-int pixelY = cy + r * sin(θ);
-
-// This transformation happens continuously as the indicator fills
-```
-
-## Circular Indicator Philosophy in Fern
-
-Fern's circular indicators follow several design principles:
-
-- **Immediate Clarity**: Progress should be instantly understandable at a glance
-- **Smooth Animation**: Value changes should feel natural and continuous
-- **Configurable Aesthetics**: Appearance should adapt to different design contexts
-- **Text Integration**: Optional percentage display provides precise information
-- **Direction Control**: Clockwise/counter-clockwise options for different cultural contexts
-- **Accessibility**: Clear visual contrast and optional text for screen readers
+The colors are set when the indicator is created. Fern 0.1.0 has no way to change them later.
 
 ## Your First Circular Indicator
 
@@ -67,37 +14,33 @@ Let's start with the most basic circular indicator to understand the core concep
 using namespace Fern;
 
 int main() {
-    setupFern();
-    
-    // Create a simple loading indicator
+    Fern::initialize();
+
+    // The last argument adds it to the screen
     auto loadingIndicator = CircularIndicator(CircularIndicatorConfig(200, 150, 50)
-        .value(0.0f)                // Start at 0%
-        .range(0.0f, 100.0f)       // Standard 0-100% range
+        .range(0.0f, 100.0f)
+        .value(0.0f)
         .style(CircularIndicatorStyle()
             .backgroundColor(Colors::DarkGray)   // Unfilled portion
-            .fillColor(Colors::Blue)             // Progress portion
-            .showPercentage(true)                // Show percentage text
+            .fillColor(Colors::Primary)          // Progress portion
+            .showPercentage(true)                // Show the number in the middle
             .thickness(8)                        // Arc width in pixels
-            .startAngle(-90.0f)                 // Start from top (12 o'clock)
-            .clockwise(true)),                   // Fill clockwise
-        true);  // Add to widget manager
-    
-    // Simulate loading progress
+            .startAngle(-90.0f)                  // Start from the top
+            .clockwise(true)),
+        true);
+
     float progress = 0.0f;
-    
-    while (shouldKeepRunning()) {
-        processInput();
-        
-        // Update progress (simulate work being done)
-        progress += 0.5f; // Increase by 0.5% each frame
-        if (progress > 100.0f) progress = 0.0f; // Reset for demo
-        
+
+    Fern::setDrawCallback([&]() {
+        Draw::fill(Colors::Black);
+
+        // Simulate work, and start again at 100%
+        progress += 0.5f;
+        if (progress > 100.0f) progress = 0.0f;
         loadingIndicator->setValue(progress);
-        
-        render();
-    }
-    
-    return 0;
+    });
+
+    Fern::startRenderLoop();
 }
 ```
 
@@ -274,8 +217,9 @@ public:
     
 private:
     void setupIndicators() {
-        // Health indicator with color changes
+        // Health indicator with a label beside it
         healthIndicator_ = CircularIndicator(CircularIndicatorConfig(100, 100, 30), true);
+        healthLabel_ = Text(Point(70, 145), "", 1, Colors::White);
         healthIndicator_->onValueChanged.connect([this](float health) {
             updateHealthVisualization(health);
         });
@@ -299,17 +243,16 @@ private:
     }
     
     void updateHealthVisualization(float health) {
-        if (health > 75.0f) {
-            healthIndicator_->getStyle().fillColor(Colors::Green);
-        } else if (health > 50.0f) {
-            healthIndicator_->getStyle().fillColor(Colors::Yellow);
-        } else if (health > 25.0f) {
-            healthIndicator_->getStyle().fillColor(Colors::Orange);
+        if (health > 50.0f) {
+            healthLabel_->setText("Healthy");
+            healthLabel_->setColor(Colors::Green);
+        } else if (health > 10.0f) {
+            healthLabel_->setText("Hurt");
+            healthLabel_->setColor(Colors::Orange);
         } else {
-            healthIndicator_->getStyle().fillColor(Colors::Red);
-            if (health < 10.0f) {
-                triggerCriticalHealthEffect();
-            }
+            healthLabel_->setText("Critical");
+            healthLabel_->setColor(Colors::Red);
+            triggerCriticalHealthEffect();
         }
     }
     
@@ -334,6 +277,7 @@ private:
     }
     
     std::shared_ptr<CircularIndicatorWidget> healthIndicator_;
+    std::shared_ptr<TextWidget> healthLabel_;
     std::shared_ptr<CircularIndicatorWidget> xpIndicator_;
     std::shared_ptr<CircularIndicatorWidget> batteryIndicator_;
     bool lowBatteryWarningShown_ = false;
@@ -637,23 +581,6 @@ private:
         cpuIndicator_->setValue(cpu);
         memoryIndicator_->setValue(memory);
         networkIndicator_->setValue(network);
-        
-        // Change colors based on load levels
-        updateIndicatorColor(cpuIndicator_, cpu);
-        updateIndicatorColor(memoryIndicator_, memory);
-        updateIndicatorColor(networkIndicator_, network);
-    }
-    
-    void updateIndicatorColor(std::shared_ptr<CircularIndicatorWidget> indicator, float value) {
-        if (value > 90.0f) {
-            indicator->getStyle().fillColor(Colors::Red);      // Critical
-        } else if (value > 75.0f) {
-            indicator->getStyle().fillColor(Colors::Orange);   // High
-        } else if (value > 50.0f) {
-            indicator->getStyle().fillColor(Colors::Yellow);   // Medium
-        } else {
-            indicator->getStyle().fillColor(Colors::Green);    // Normal
-        }
     }
     
     std::shared_ptr<CircularIndicatorWidget> cpuIndicator_;
@@ -1000,7 +927,7 @@ auto createWellDesignedIndicator(int x, int y, int radius) {
 ```cpp
 // Indicators work well in layout containers
 auto statusPanel = Column({
-    Text(TextPresets::Heading(0, 0, "System Status")),
+    Text(TextPresets::Title(0, 0, "System Status")),
     
     Row({
         Text(TextPresets::Body(0, 0, "CPU:")),
@@ -1052,45 +979,35 @@ private:
     void updateIndicatorAppearance() {
         switch (currentState_) {
             case ProgressState::Idle:
-                indicator_->getStyle()
-                    .fillColor(Colors::Gray)
-                    .backgroundColor(Colors::DarkGray);
+                label_->setText("Waiting");
+                label_->setColor(Colors::Gray);
                 break;
-                
             case ProgressState::Starting:
-                indicator_->getStyle()
-                    .fillColor(Colors::Yellow)
-                    .backgroundColor(Colors::DarkGray);
+                label_->setText("Starting");
+                label_->setColor(Colors::Yellow);
                 break;
-                
             case ProgressState::InProgress:
-                indicator_->getStyle()
-                    .fillColor(Colors::Blue)
-                    .backgroundColor(Colors::DarkGray);
+                label_->setText("Working");
+                label_->setColor(Colors::SkyBlue);
                 break;
-                
             case ProgressState::Completing:
-                indicator_->getStyle()
-                    .fillColor(Colors::Green)
-                    .backgroundColor(Colors::DarkGray);
+                label_->setText("Finishing");
+                label_->setColor(Colors::LightGreen);
                 break;
-                
             case ProgressState::Done:
-                indicator_->getStyle()
-                    .fillColor(Colors::Green)
-                    .backgroundColor(Colors::DarkGreen);
+                label_->setText("Done");
+                label_->setColor(Colors::Green);
                 break;
-                
             case ProgressState::Error:
-                indicator_->getStyle()
-                    .fillColor(Colors::Red)
-                    .backgroundColor(Colors::DarkRed);
+                label_->setText("Failed");
+                label_->setColor(Colors::Red);
                 break;
         }
     }
     
     ProgressState currentState_ = ProgressState::Idle;
     std::shared_ptr<CircularIndicatorWidget> indicator_;
+    std::shared_ptr<TextWidget> label_;
 };
 ```
 

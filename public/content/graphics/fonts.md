@@ -1,6 +1,6 @@
-# Typography and Font System Guide
+# Fonts
 
-Typography is the voice of your interface - it determines not just what your application says, but how it sounds in users' minds. Great typography creates hierarchy, establishes personality, ensures accessibility, and guides users through information with clarity and elegance. In this guide, you'll learn not just how to render text in Fern, but how to think about typography as a design system that speaks to users before they even read the words.
+Fern can draw text with a built-in bitmap font or with TrueType fonts that you load from a file. This page explains the difference and shows how to use both.
 
 ## Understanding Digital Typography
 
@@ -153,40 +153,35 @@ Let's create a complete typography system that demonstrates both font types work
 using namespace Fern;
 
 int main() {
-    setupFern();
-    
-    // Load custom fonts for content
+    Fern::initialize();
+
+    // Load TrueType fonts for content
     Font::loadTTFFont("display", "assets/fonts/Roboto-Bold.ttf");
     Font::loadTTFFont("text", "assets/fonts/OpenSans-Regular.ttf");
     Font::setDefaultTTFFont("text");
-    
-    auto canvas = getCanvas();
-    
-    // Application title - TTF for elegance
-    Font::renderTTF(canvas, "Typography Demo", 50, 30, 28, Colors::Primary, "display");
-    
-    // Content paragraph - TTF for readability
-    std::string content = "This paragraph demonstrates how TTF fonts create beautiful, "
-                         "readable text for content. Notice the smooth curves and "
-                         "professional appearance.";
-    Font::renderTTF(canvas, content, 50, 80, 14, Colors::Charcoal, "text");
-    
-    // UI Elements - Bitmap for precision
-    Font::renderBitmap(canvas, "File", 50, 150, 12, Colors::White);        // Menu item
-    Font::renderBitmap(canvas, "Edit", 80, 150, 12, Colors::White);        // Menu item
-    Font::renderBitmap(canvas, "View", 110, 150, 12, Colors::White);       // Menu item
-    
-    // Status bar - Bitmap for system feel
-    Font::renderBitmap(canvas, "Ready", 50, 400, 10, Colors::LightGray);
-    Font::renderBitmap(canvas, "Line 1, Col 1", 200, 400, 10, Colors::Gray);
-    
-    // Button labels - Bitmap for UI consistency
-    Font::renderBitmap(canvas, "OK", 350, 200, 12, Colors::White);
-    Font::renderBitmap(canvas, "Cancel", 400, 200, 12, Colors::White);
-    
-    runFern();
-    return 0;
+
+    Fern::setDrawCallback([]() {
+        Draw::fill(Colors::Charcoal);
+
+        // Title and paragraph in TrueType
+        Font::renderTTF(globalCanvas, "Typography Demo", 50, 30, 28, Colors::White, "display");
+        Font::renderTTF(globalCanvas, "A paragraph in another font.", 50, 80, 16, Colors::LightGray, "text");
+
+        // Menu and status bar in the bitmap font. The size here is a scale, so 2 is 16px tall.
+        Font::renderBitmap(globalCanvas, "File", 50, 150, 2, Colors::White);
+        Font::renderBitmap(globalCanvas, "Edit", 130, 150, 2, Colors::White);
+        Font::renderBitmap(globalCanvas, "View", 210, 150, 2, Colors::White);
+        Font::renderBitmap(globalCanvas, "Ready", 50, 400, 1, Colors::LightGray);
+    });
+
+    Fern::startRenderLoop();
 }
+```
+
+A web build cannot read files from your disk, so bundle the fonts with it. Fern reports a missing font with a C++ exception, and Emscripten needs `-fexceptions` to catch it. Without that flag a missing font stops the program. Pass it when you compile both Fern and your program.
+
+```bash
+emcc main.cpp ... -fexceptions --preload-file assets -o index.html
 ```
 
 ## Advanced Typography Techniques
@@ -529,93 +524,80 @@ namespace TTF {
 
 ### Using Bitmap Fonts
 ```cpp
-#include "fern/fern.hpp"
+#include <fern/fern.hpp>
+
 using namespace Fern;
 
 int main() {
-    initWindow(800, 600, "Bitmap Font Example");
-    
-    // Get canvas for rendering
-    Canvas* canvas = getCanvas();
-    
-    while (isRunning()) {
-        clear();
-        
-        // Render bitmap text
-        Font::renderBitmap(canvas, "Hello, Bitmap Font!", 100, 100, 16, Colors::Black);
-        
-        // Or use unified API
-        Font::renderText(canvas, "Unified API", 100, 150, 20, Colors::Blue, FontType::Bitmap);
-        
-        present();
-    }
-    
-    return 0;
+    Fern::initialize();
+
+    Fern::setDrawCallback([]() {
+        Draw::fill(Colors::Black);
+
+        // The size is a scale. Letters are 8 pixels tall at scale 1.
+        Font::renderBitmap(globalCanvas, "Hello, bitmap font", 100, 100, 2, Colors::White);
+
+        // The same through the unified API
+        Font::renderText(globalCanvas, "Unified API", 100, 150, 3, Colors::SkyBlue, FontType::Bitmap);
+    });
+
+    Fern::startRenderLoop();
 }
 ```
 
 ### Using TTF Fonts
 ```cpp
-#include "fern/fern.hpp"
+#include <fern/fern.hpp>
+
 using namespace Fern;
 
 int main() {
-    initWindow(800, 600, "TTF Font Example");
-    
-    // Load a TTF font
+    Fern::initialize();
+
     if (Font::loadTTFFont("arial", "assets/fonts/arial.ttf")) {
         Font::setDefaultTTFFont("arial");
     }
-    
-    Canvas* canvas = getCanvas();
-    
-    while (isRunning()) {
-        clear();
-        
+
+    Fern::setDrawCallback([]() {
+        Draw::fill(Colors::Black);
+
         if (Font::hasTTFFont()) {
-            // Render TTF text
-            Font::renderTTF(canvas, "Hello, TTF Font!", 100, 100, 24, Colors::Black);
-            
-            // Or use unified API
-            Font::renderText(canvas, "Scalable Text", 100, 150, 32, Colors::Blue, FontType::TTF);
+            Font::renderTTF(globalCanvas, "Hello, TrueType", 100, 100, 24, Colors::White);
+
+            // The same through the unified API
+            Font::renderText(globalCanvas, "Scalable text", 100, 150, 32, Colors::SkyBlue, FontType::TTF);
         } else {
-            // Fallback to bitmap font
-            Font::renderBitmap(canvas, "TTF not available", 100, 100, 16, Colors::Red);
+            // Fall back to the bitmap font
+            Font::renderBitmap(globalCanvas, "Font not loaded", 100, 100, 2, Colors::Coral);
         }
-        
-        present();
-    }
-    
-    return 0;
+    });
+
+    Fern::startRenderLoop();
 }
 ```
 
 ### Using TTF Helper Functions
 ```cpp
-#include "fern/fern.hpp"
+#include <fern/fern.hpp>
+
 using namespace Fern;
 
 int main() {
-    initWindow(800, 600, "TTF Helper Example");
-    
-    // Load fonts using helper functions
+    Fern::initialize();
+
+    // Load fonts with the helper functions
     TTF::load("roboto", "assets/fonts/roboto.ttf");
     TTF::load("opensans", "assets/fonts/opensans.ttf");
     TTF::setDefault("roboto");
-    
-    Canvas* canvas = getCanvas();
-    
-    while (isRunning()) {
-        clear();
-        
-        // Use helper functions for rendering
-        TTF::render(canvas, "Default Font", 100, 100, 20, Colors::Black);
-        TTF::render(canvas, "Specific Font", 100, 150, 18, Colors::Blue, "opensans");
-        
-        present();
-    }
-    
-    return 0;
+
+    Fern::setDrawCallback([]() {
+        Draw::fill(Colors::Black);
+
+        TTF::render(globalCanvas, "Default font", 100, 100, 20, Colors::White);
+        TTF::render(globalCanvas, "Chosen font", 100, 150, 18, Colors::SkyBlue, "opensans");
+    });
+
+    Fern::startRenderLoop();
 }
 ```
 
@@ -739,7 +721,7 @@ public:
     }
     
     void render() override {
-        Canvas* canvas = getCanvas();
+        Canvas* canvas = globalCanvas;
         
         if (fontType_ == FontType::TTF) {
             Font::renderTTF(canvas, text_, x_, y_, fontSize_, color_, fontName_);
@@ -902,7 +884,7 @@ namespace AppFonts {
 }
 
 void renderUI() {
-    Canvas* canvas = getCanvas();
+    Canvas* canvas = globalCanvas;
     
     // Use title font for headings
     Font::renderTTF(canvas, "Application Title", 100, 50, 24, Colors::Black, AppFonts::TITLE);
@@ -991,7 +973,7 @@ void renderTextWithFallback(Canvas* canvas, const std::string& text, int x, int 
 
 - [`Text Widget`](../widgets/text.md) - High-level text widget using the font system
 - [`Colors`](colors.md) - Color constants for text rendering
-- [`Canvas`](../core/canvas.md) - Low-level canvas operations
+- [`Canvas`](../core/canvas-system.md) - Low-level canvas operations
 - [`Primitives`](primitives.md) - Basic drawing functions
 
 ## Tips

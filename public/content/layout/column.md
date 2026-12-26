@@ -50,7 +50,7 @@ auto column = Column(
     {
         Text(Point(0, 0), "Header", 3, Colors::Yellow),
         Text(Point(0, 0), "Content", 2, Colors::White),
-        Button(ButtonConfig(0, 0, 200, 40).text("Click Me"))
+        Button(ButtonConfig(0, 0, 200, 40, "Click Me"))
     },
     false,  // addToManager
     MainAxisAlignment::Center,
@@ -106,15 +106,22 @@ auto column = Column(children, false,
     MainAxisAlignment::Start, CrossAxisAlignment::Stretch);
 ```
 
-### Dynamic Alignment Changes
+### Alignment With a Fixed Size
 
 ```cpp
-auto column = std::make_shared<ColumnWidget>(0, 0, 400, 600);
-
-// Change alignment at runtime
-column->setMainAxisAlignment(MainAxisAlignment::Center);
-column->setCrossAxisAlignment(CrossAxisAlignment::Stretch);
+// Set the alignment when you create the column
+auto column = std::make_shared<ColumnWidget>(0, 0, 400, 600,
+    MainAxisAlignment::Center, CrossAxisAlignment::Stretch);
 ```
+
+You can also change it later.
+
+```cpp
+column->setMainAxisAlignment(MainAxisAlignment::SpaceBetween);
+column->setCrossAxisAlignment(CrossAxisAlignment::Center);
+```
+
+If a program that calls these on a column does not link, your copy of Fern is from before they were added. Pull the latest version and install it again.
 
 ## Flexible Sizing
 
@@ -136,7 +143,7 @@ auto column = Column({
         2  // flex factor
     ),
     
-    Button(ButtonConfig(0, 0, 200, 40).text("Fixed Footer"))
+    Button(ButtonConfig(0, 0, 200, 40, "Fixed Footer"))
 });
 ```
 
@@ -205,9 +212,9 @@ auto column = Column({
     
     // Horizontal row inside vertical column
     Row({
-        Button(ButtonConfig(0, 0, 100, 40).text("Button 1")),
+        Button(ButtonConfig(0, 0, 100, 40, "Button 1")),
         SizedBox(20, 0),  // Horizontal spacing
-        Button(ButtonConfig(0, 0, 100, 40).text("Button 2"))
+        Button(ButtonConfig(0, 0, 100, 40, "Button 2"))
     }),
     
     SizedBox(0, 20),
@@ -246,13 +253,13 @@ void createMenu() {
         Text(Point(0, 0), "MAIN MENU", 3, Colors::Yellow),
         SizedBox(0, 30),
         
-        Button(ButtonConfig(0, 0, 200, 40).text("Start Game")),
+        Button(ButtonConfig(0, 0, 200, 40, "Start Game")),
         SizedBox(0, 10),
         
-        Button(ButtonConfig(0, 0, 200, 40).text("Settings")),
+        Button(ButtonConfig(0, 0, 200, 40, "Settings")),
         SizedBox(0, 10),
         
-        Button(ButtonConfig(0, 0, 200, 40).text("Exit")),
+        Button(ButtonConfig(0, 0, 200, 40, "Exit")),
     }, false, MainAxisAlignment::Center);
     
     // Center the menu on screen
@@ -291,9 +298,9 @@ void createSettingsPanel() {
         
         // Buttons
         Row({
-            Button(ButtonConfig(0, 0, 100, 40).text("Save")),
+            Button(ButtonConfig(0, 0, 100, 40, "Save")),
             SizedBox(20, 0),
-            Button(ButtonConfig(0, 0, 100, 40).text("Cancel"))
+            Button(ButtonConfig(0, 0, 100, 40, "Cancel"))
         }, false, MainAxisAlignment::Center)
     });
     
@@ -337,7 +344,7 @@ void createForm() {
         SizedBox(0, 30),
         
         // Submit button
-        Button(ButtonConfig(0, 0, 200, 40).text("Submit"))
+        Button(ButtonConfig(0, 0, 200, 40, "Submit"))
     });
     
     addWidget(form);
@@ -387,7 +394,7 @@ void createScrollableList() {
             Row({
                 Text(Point(0, 0), "Item " + std::to_string(i), 2, Colors::White),
                 SizedBox(20, 0),
-                Button(ButtonConfig(0, 0, 80, 30).text("Action"))
+                Button(ButtonConfig(0, 0, 80, 30, "Action"))
             })
         );
         
@@ -425,7 +432,7 @@ auto toolbar = Column(items, false, MainAxisAlignment::SpaceEvenly);
 auto layout = Column({
     Text(Point(0, 0), "Fixed Header", 3, Colors::White),      // Fixed
     Expanded(contentWidget, 1),                                // Flexible
-    Button(ButtonConfig(0, 0, 200, 40).text("Fixed Footer"))  // Fixed
+    Button(ButtonConfig(0, 0, 200, 40, "Fixed Footer"))  // Fixed
 });
 
 // Avoid: All expanded widgets without fixed elements
@@ -495,12 +502,10 @@ column->addAll(preCreatedItems);  // More efficient than multiple add() calls
 
 2. **Alignment Not Working**
    ```cpp
-   // Ensure column has dimensions larger than children
-   auto column = std::make_shared<ColumnWidget>(0, 0, 400, 600);  // Large enough
-   
-   // Check alignment settings
-   column->setMainAxisAlignment(MainAxisAlignment::Center);
-   column->setCrossAxisAlignment(CrossAxisAlignment::Center);
+   // The column must be larger than its children, and the
+   // alignment is set when the column is created
+   auto column = std::make_shared<ColumnWidget>(0, 0, 400, 600,
+       MainAxisAlignment::Center, CrossAxisAlignment::Center);
    ```
 
 3. **Expanded Widgets Not Expanding**

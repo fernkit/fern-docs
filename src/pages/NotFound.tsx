@@ -1,46 +1,25 @@
+import React from 'react';
+import { Link } from 'react-router-dom';
+import Navbar from '@/components/Navbar';
+import Footer from '@/components/Footer';
+import { usePageTitle } from '@/hooks/usePageTitle';
 
-import React from "react";
-import { useLocation } from "react-router-dom";
-import { Button } from "@/components/ui/button";
-import { Link } from "react-router-dom";
-import Navbar from "@/components/Navbar";
-import Footer from "@/components/Footer";
+const link = 'font-medium text-[var(--link)] underline underline-offset-2';
 
 const NotFound = () => {
-  const location = useLocation();
-
-  React.useEffect(() => {
-    console.error(
-      "404 Error: User attempted to access non-existent route:",
-      location.pathname
-    );
-  }, [location.pathname]);
+  usePageTitle('Page not found');
 
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="site flex flex-col">
       <Navbar />
-      
-      <div className="flex-grow flex items-center justify-center">
-        <div className="text-center px-4 py-16">
-          <h1 className="text-6xl font-bold mb-4 text-muted-foreground">404</h1>
-          <p className="text-2xl mb-8">This page is lost in the pixel forest</p>
-          <div className="mb-8">
-            <div className="inline-block p-6 bg-secondary rounded-lg">
-              <img 
-                src="/lovable-uploads/4436af5f-ff0f-459d-b3f7-41c58f50b55f.png"
-                alt="Fern Graphics Logo"
-                className="w-24 h-24 opacity-70"
-              />
-            </div>
-          </div>
-          <Button asChild>
-            <Link to="/">
-              Return to Home Page
-            </Link>
-          </Button>
-        </div>
-      </div>
-
+      <main className="mx-auto w-full max-w-3xl flex-grow px-4 py-20 sm:px-6">
+        <img src="/logo/gleeb.png" alt="" className="pixelated mb-8 h-28 w-28 rounded bg-[radial-gradient(#f4ebdd_18%,transparent_18%)]" />
+        <h1 className="site-title">This page is lost in the pixel forest</h1>
+        <p className="mt-4 text-lg leading-relaxed">
+          Go back to the <Link to="/" className={link}>home page</Link>, or look in the{' '}
+          <Link to="/docs" className={link}>documentation</Link>.
+        </p>
+      </main>
       <Footer />
     </div>
   );

@@ -1,6 +1,6 @@
-# Understanding Layouts
+# Layout Engine
 
-Layout widgets are the secret to building beautiful, responsive user interfaces without manually calculating pixel positions. If you've ever struggled with positioning elements on different screen sizes, or wondered how professional applications automatically arrange their content, this guide will teach you everything about Fern's powerful layout system.
+Layout widgets place and size other widgets, so you do not have to work out pixel positions. This page explains rows, columns, centering and alignment, and how to combine them.
 
 ## The Problem Layouts Solve
 
@@ -60,7 +60,7 @@ void setupUI() {
     };
     
     auto centerWidget = std::make_shared<CenterWidget>(0, 0, Fern::getWidth(), Fern::getHeight());
-    centerWidget->add(Column(children));
+    centerWidget->add(Column(children, false, MainAxisAlignment::Center));
     addWidget(centerWidget);
 }
 ```
@@ -163,14 +163,15 @@ Understanding the difference between main axis and cross axis is crucial:
 Controls how children are distributed along the main axis:
 
 ```cpp
-auto column = Column(children);
+auto column = Column(children, false, MainAxisAlignment::Center);
 
-// Alignment options:
-column.setMainAxisAlignment(MainAxisAlignment::Start);    // Pack at beginning
-column.setMainAxisAlignment(MainAxisAlignment::Center);   // Pack in center  
-column.setMainAxisAlignment(MainAxisAlignment::End);      // Pack at end
-column.setMainAxisAlignment(MainAxisAlignment::SpaceBetween); // Distribute evenly
-column.setMainAxisAlignment(MainAxisAlignment::SpaceAround);  // Equal space around each
+// The options:
+// Start         pack at the beginning
+// Center        pack in the center
+// End           pack at the end
+// SpaceBetween  equal space between children, none at the edges
+// SpaceAround   half as much space at the edges as between children
+// SpaceEvenly   equal space between children and at the edges
 ```
 
 ### CrossAxisAlignment
@@ -178,13 +179,14 @@ column.setMainAxisAlignment(MainAxisAlignment::SpaceAround);  // Equal space aro
 Controls how children are aligned across the cross axis:
 
 ```cpp
-auto column = Column(children);
+auto column = Column(children, false,
+    MainAxisAlignment::Start, CrossAxisAlignment::Stretch);
 
-// Alignment options:
-column.setCrossAxisAlignment(CrossAxisAlignment::Start);   // Align to left (for Column)
-column.setCrossAxisAlignment(CrossAxisAlignment::Center);  // Center horizontally
-column.setCrossAxisAlignment(CrossAxisAlignment::End);     // Align to right
-column.setCrossAxisAlignment(CrossAxisAlignment::Stretch); // Fill available width
+// The options, for a column:
+// Start    align to the left
+// Center   center horizontally
+// End      align to the right
+// Stretch  fill the available width
 ```
 
 ## Nested Layouts
@@ -304,11 +306,11 @@ void setupUI() {
             Button(ButtonConfig(0, 0, buttonWidth, 40, "Button 2")),
             SizedBox(10, 0),
             Button(ButtonConfig(0, 0, buttonWidth, 40, "Button 3"))
-        })
+        }, false, MainAxisAlignment::Center)
     };
     
     auto centerWidget = std::make_shared<CenterWidget>(0, 0, screenWidth, screenHeight);
-    centerWidget->add(Column(content));
+    centerWidget->add(Column(content, false, MainAxisAlignment::Center));
     addWidget(centerWidget);
 }
 ```
@@ -395,19 +397,15 @@ auto row = Row({
 
 ### Container Widgets
 
-Container widgets provide padding, margins, and decoration:
+A container is a colored rectangle that can hold one child. Put the child in a `Padding` to keep it away from the edges:
 
 ```cpp
-auto container = std::make_shared<Container>(
-    Point(0, 0), 
-    Size(300, 200),
-    ContainerStyle().setPadding(20).setBackgroundColor(Colors::DarkGray)
-);
+// A dark gray box with a gold one inside it
+Container(Colors::DarkGray, 100, 100, 300, 200, nullptr, true);
 
-container->add(Column({
-    Text(Point(0, 0), "Inside Container", 2, Colors::White),
-    Button(ButtonConfig(0, 0, 100, 40, "Click"))
-}));
+auto padding = std::make_shared<PaddingWidget>(100, 100, 300, 200, 20, 20, 20, 20);
+padding->add(Container(Colors::Gold, 0, 0, 0, 0));
+addWidget(padding);
 ```
 
 ### Custom Layout Widgets
@@ -435,7 +433,7 @@ private:
             int x = col * (childWidth_ + spacing_);
             int y = row * (childHeight_ + spacing_);
             
-            children_[i]->setPosition(Point(x, y));
+            children_[i]->setPosition(x, y);
         }
     }
     

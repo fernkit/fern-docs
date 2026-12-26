@@ -1,6 +1,6 @@
-# Understanding the Widget System
+# Widget System
 
-Widgets are the building blocks of every Fern application. If you've ever wondered how interactive elements like buttons know when you click them, how text appears properly formatted on screen, or how layouts automatically arrange themselves, this guide will demystify the entire widget system from the ground up.
+Everything on a Fern screen is a widget, including text, buttons and the layouts that arrange them. This page explains what a widget does, how widgets are drawn and given input, and how to write your own.
 
 ## What Are Widgets?
 

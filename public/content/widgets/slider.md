@@ -1,30 +1,6 @@
-# Slider Widget Guide
+# Slider
 
-Sliders represent one of the most intuitive ways humans interact with continuous values - from the volume knob on a radio to the brightness control on your screen. In this guide, you'll learn how to create responsive, visually appealing sliders in Fern while understanding the complex systems behind translating mouse movements into precise numerical values.
-
-## Understanding Slider Interactions
-
-Creating an effective slider involves orchestrating several sophisticated systems:
-
-1. **Value Mapping**: Converting screen coordinates to numerical ranges and back
-2. **Input Handling**: Detecting mouse clicks, drags, and hover states
-3. **Visual Feedback**: Providing immediate, clear indication of current value and interaction state  
-4. **Constraint Management**: Ensuring values stay within defined bounds
-5. **Smooth Interpolation**: Making value changes feel natural and responsive
-
-Fern handles these complexities while exposing a clean, intuitive API that makes slider creation straightforward.
-
-## Slider Philosophy in Fern
-
-Fern's sliders embody the principle of **direct manipulation**:
-
-- **Visual Correspondence**: The visual position directly represents the numerical value
-- **Immediate Feedback**: Changes are reflected instantly in both appearance and value
-- **Precise Control**: Users can achieve exact values through careful positioning
-- **Range Flexibility**: Any numerical range can be mapped to the slider track
-- **Consistent Behavior**: Predictable interaction patterns across all slider instances
-
-This approach ensures sliders feel natural and responsive while maintaining the educational transparency that makes Fern special.
+`Slider` lets people pick a number from a range by dragging a thumb along a track. It sends `onValueChanged` while the value changes and `onDragging` when a drag starts or ends.
 
 ## Your First Slider
 
@@ -32,30 +8,24 @@ Let's start with the simplest possible slider:
 
 ```cpp
 #include <fern/fern.hpp>
+#include <iostream>
 
 using namespace Fern;
 
 int main() {
-    // Initialize Fern
-    setupFern();
-    
-    // Create a basic slider for volume control (0-100)
-    auto volumeSlider = Slider(SliderConfig(100, 100, 200, 20)
+    Fern::initialize();
+
+    // A volume slider from 0 to 100. The last argument adds it to the screen.
+    auto volume = Slider(SliderConfig(100, 100, 200, 20)
         .range(0.0f, 100.0f)
-        .initialValue(50.0f));
-    
-    // Handle value changes
-    volumeSlider->onValueChanged.connect([](float value) {
-        std::cout << "Volume: " << (int)value << "%" << std::endl;
+        .initialValue(50.0f), true);
+
+    volume->onValueChanged.connect([](float value) {
+        std::cout << "Volume: " << static_cast<int>(value) << "%" << std::endl;
     });
-    
-    // Start the game loop
-    while (shouldKeepRunning()) {
-        processInput();
-        render();
-    }
-    
-    return 0;
+
+    Fern::setDrawCallback([] { Draw::fill(Colors::Black); });
+    Fern::startRenderLoop();
 }
 ```
 
