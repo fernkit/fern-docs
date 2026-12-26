@@ -46,9 +46,9 @@ row->addAll(moreChildren);
 // Convenient Row() function
 auto row = Row(
     {
-        Button(ButtonConfig(0, 0, 100, 40).text("Previous")),
+        Button(ButtonConfig(0, 0, 100, 40, "Previous")),
         Text(Point(0, 0), "Page 1 of 10", 2, Colors::White),
-        Button(ButtonConfig(0, 0, 100, 40).text("Next"))
+        Button(ButtonConfig(0, 0, 100, 40, "Next"))
     },
     false,  // addToManager
     MainAxisAlignment::SpaceBetween,
@@ -183,7 +183,7 @@ auto row = Row({
     
     SizedBox(20, 0),
     
-    Button(ButtonConfig(0, 0, 100, 40).text("Action")),
+    Button(ButtonConfig(0, 0, 100, 40, "Action")),
     
     SizedBox(20, 0),
     
@@ -238,7 +238,7 @@ auto statusBar = Row(items, false, MainAxisAlignment::SpaceBetween);
 auto row = Row({
     Text(Point(0, 0), "Fixed Label", 2, Colors::White),    // Fixed width
     Expanded(inputWidget, 1),                              // Flexible width
-    Button(ButtonConfig(0, 0, 80, 40).text("Submit"))     // Fixed width
+    Button(ButtonConfig(0, 0, 80, 40, "Submit"))     // Fixed width
 });
 
 // Avoid: All expanded widgets can make layout unpredictable
@@ -269,11 +269,11 @@ int screenWidth = Fern::getWidth();
 int buttonWidth = std::max(80, screenWidth / 6);  // Responsive button width
 
 auto row = Row({
-    Button(ButtonConfig(0, 0, buttonWidth, 40).text("Button 1")),
+    Button(ButtonConfig(0, 0, buttonWidth, 40, "Button 1")),
     SizedBox(10, 0),
-    Button(ButtonConfig(0, 0, buttonWidth, 40).text("Button 2")),
+    Button(ButtonConfig(0, 0, buttonWidth, 40, "Button 2")),
     SizedBox(10, 0),
-    Button(ButtonConfig(0, 0, buttonWidth, 40).text("Button 3"))
+    Button(ButtonConfig(0, 0, buttonWidth, 40, "Button 3"))
 });
 ```
 
@@ -284,7 +284,7 @@ auto row = Row({
 std::vector<std::shared_ptr<Widget>> preCreatedItems;
 for (int i = 0; i < 10; ++i) {
     preCreatedItems.push_back(
-        Button(ButtonConfig(0, 0, 80, 40).text("Item " + std::to_string(i)))
+        Button(ButtonConfig(0, 0, 80, 40, "Item " + std::to_string(i)))
     );
 }
 

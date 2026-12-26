@@ -1,6 +1,6 @@
-# Canvas System Guide
+# Canvas System
 
-At the heart of every visual experience lies a fundamental concept: the canvas. In Fern, the canvas represents the digital equivalent of an artist's canvas - a pixel-based surface where all visual elements come to life. This guide explores not just how to use Fern's canvas system, but the fascinating principles of pixel-based graphics, color representation, and the mathematical foundations that transform abstract ideas into visible pixels.
+The canvas is the block of pixels that Fern draws into. You can use the `Draw` functions, or read and write single pixels through `globalCanvas`. This page covers coordinates, colors and drawing your own shapes.
 
 ## Understanding Digital Canvas
 
@@ -37,7 +37,7 @@ Fern's canvas system embodies several core principles:
 - **Direct Pixel Access**: Provides low-level control over every pixel for maximum flexibility
 - **Memory Efficiency**: Uses flat memory layouts for optimal cache performance
 - **Bounds Safety**: Automatic coordinate validation prevents buffer overruns
-- **RGBA Color Model**: Industry-standard 32-bit color representation with alpha channel
+- **32-bit Colors**: One number per pixel, in the order alpha, red, green, blue
 - **Platform Abstraction**: Consistent interface across different rendering platforms
 
 ## Color Representation Deep Dive
@@ -47,24 +47,17 @@ Fern's canvas system embodies several core principles:
 Fern uses 32-bit RGBA color values stored in the format `0xAABBGGRR`:
 
 ```cpp
-// Color component breakdown:
-// 0xAABBGGRR
-//   ││││└─ Red component   (0x00-0xFF)
-//   │││└── Green component (0x00-0xFF) 
-//   ││└─── Blue component  (0x00-0xFF)
-//   │└──── Alpha component (0x00-0xFF)
-//
-// Examples:
-uint32_t red     = 0xFF0000FF; // Opaque red
-uint32_t green   = 0xFF00FF00; // Opaque green  
-uint32_t blue    = 0xFFFF0000; // Opaque blue
-uint32_t white   = 0xFFFFFFFF; // Opaque white
-uint32_t black   = 0xFF000000; // Opaque black
-uint32_t clear   = 0x00000000; // Transparent
+// 0xAARRGGBB
+//   AA  alpha, use FF
+//   RR  red
+//   GG  green
+//   BB  blue
 
-// Semi-transparent colors
-uint32_t halfRed = 0x800000FF; // 50% transparent red
-uint32_t fadeBlue = 0x40FF0000; // 25% transparent blue
+uint32_t red     = 0xFFFF0000;
+uint32_t green   = 0xFF00FF00;
+uint32_t blue    = 0xFF0000FF;
+uint32_t white   = 0xFFFFFFFF;
+uint32_t black   = 0xFF000000;
 ```
 
 ### Color Manipulation Utilities
@@ -74,7 +67,7 @@ class ColorUtils {
 public:
     // Extract individual color components
     static uint8_t getRed(uint32_t color) {
-        return color & 0xFF;
+        return (color >> 16) & 0xFF;
     }
     
     static uint8_t getGreen(uint32_t color) {
@@ -82,7 +75,7 @@ public:
     }
     
     static uint8_t getBlue(uint32_t color) {
-        return (color >> 16) & 0xFF;
+        return color & 0xFF;
     }
     
     static uint8_t getAlpha(uint32_t color) {
@@ -91,7 +84,7 @@ public:
     
     // Create color from components
     static uint32_t rgba(uint8_t r, uint8_t g, uint8_t b, uint8_t a = 255) {
-        return (a << 24) | (b << 16) | (g << 8) | r;
+        return (a << 24) | (r << 16) | (g << 8) | b;
     }
     
     // Color mixing and manipulation
@@ -136,32 +129,25 @@ public:
 
 ```cpp
 #include <fern/fern.hpp>
+#include <iostream>
 
 using namespace Fern;
 
 int main() {
-    // Initialize Fern (this sets up the global canvas)
-    setupFern();
-    
-    // Access the global canvas
-    Canvas* canvas = globalCanvas;
-    
-    // Get canvas dimensions
-    int width = canvas->getWidth();
-    int height = canvas->getHeight();
-    
-    std::cout << "Canvas size: " << width << "x" << height << std::endl;
-    
-    while (shouldKeepRunning()) {
-        // Clear canvas for new frame
-        canvas->clear(0xFF000000); // Clear to black
-        
+    // Creates the window and the global canvas
+    Fern::initialize(800, 600);
+
+    std::cout << "Canvas size: " << globalCanvas->getWidth()
+              << "x" << globalCanvas->getHeight() << std::endl;
+
+    // Runs once per frame. Fern shows the canvas on screen afterwards.
+    Fern::setDrawCallback([]() {
+        globalCanvas->clear(Colors::Black);
+
         // Your drawing operations here...
-        
-        render(); // Present the canvas to screen
-    }
-    
-    return 0;
+    });
+
+    Fern::startRenderLoop();
 }
 ```
 
@@ -776,7 +762,7 @@ private:
     
     void renderDebugOverlay(Canvas* canvas) {
         // Draw FPS, memory usage, etc.
-        CanvasShapes::drawFilledRectangle(canvas, 10, 10, 200, 100, 0x80000000);
+        CanvasShapes::drawFilledRectangle(canvas, 10, 10, 200, 100, Colors::Charcoal);
         // Add text rendering for debug info
     }
     
@@ -973,8 +959,8 @@ public:
             
             // Render particle if still alive
             if (particle.life > 0) {
-                uint8_t alpha = (uint8_t)(particle.life * 255);
-                uint32_t color = (alpha << 24) | (particle.color & 0x00FFFFFF);
+                // Fade to the black background as the particle ages
+                uint32_t color = Colors::blendColors(Colors::Black, particle.color, std::min(particle.life, 1.0f));
                 
                 CanvasShapes::drawFilledCircle(canvas, (int)particle.x, (int)particle.y, 
                                               particle.size, color);

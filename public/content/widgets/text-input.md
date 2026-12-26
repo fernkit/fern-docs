@@ -1,30 +1,6 @@
-# Text Input Widget Guide
+# Text Input
 
-Text input fields are the bridge between users and your application - they're how people communicate their thoughts, preferences, and data to your program. In this guide, you'll learn how to create responsive, accessible text input widgets in Fern while understanding the complex systems behind keyboard input, text rendering, and user interaction.
-
-## Understanding Text Input Systems
-
-Creating a text input widget involves orchestrating several complex systems:
-
-1. **Keyboard Input Handling**: Capturing keypresses, handling special keys, and managing text composition
-2. **Text Rendering**: Drawing characters as the user types, handling different fonts and sizes
-3. **Cursor Management**: Positioning and animating the text cursor, handling selection
-4. **Focus States**: Managing which input field is active and responding to focus changes
-5. **Text Validation**: Constraining input length, filtering characters, providing feedback
-
-Fern handles these complexities while exposing a clean, modern API that feels natural to use.
-
-## Text Input Philosophy in Fern
-
-Fern's text input system follows these principles:
-
-- **Visual Feedback**: Clear indication of active state, cursor position, and input constraints
-- **Responsive Interaction**: Immediate visual response to user actions
-- **Flexible Styling**: Support for both bitmap and TTF fonts with comprehensive theming
-- **Signal-Based Communication**: Type-safe event handling for text changes and user actions
-- **Accessibility First**: Proper focus management and keyboard navigation
-
-This approach ensures text inputs feel natural and responsive while maintaining the educational transparency that makes Fern special.
+`TextInput` is a single-line text field. Clicking it gives it focus, and it then receives what is typed until something else is clicked. It sends a signal when the text changes, when Enter is pressed and when the focus changes.
 
 ## Your First Text Input
 
@@ -32,30 +8,31 @@ Let's start with the simplest possible text input:
 
 ```cpp
 #include <fern/fern.hpp>
+#include <iostream>
 
 using namespace Fern;
 
 int main() {
-    // Initialize Fern
-    setupFern();
-    
-    // Create a basic text input
-    auto textInput = TextInput(TextInputConfig(100, 100, 200, 30));
-    
-    // Handle text changes
+    Fern::initialize();
+
+    auto textInput = TextInput(TextInputConfig(100, 100, 300, 36)
+        .style(TextInputStyle()
+            .backgroundColor(Colors::White)
+            .borderColor(Colors::Gray)
+            .focusBorderColor(Colors::Primary)
+            .textColor(Colors::Black)
+            .cursorColor(Colors::Black)));
+
     textInput->onTextChanged.connect([](const std::string& text) {
         std::cout << "User typed: " << text << std::endl;
     });
-    
-    // Start the game loop
-    while (shouldKeepRunning()) {
-        processInput();
-        render();
-    }
-    
-    return 0;
+
+    Fern::setDrawCallback([] { Draw::fill(Colors::Black); });
+    Fern::startRenderLoop();
 }
 ```
+
+The field is white with black text unless you set other colors. If it shows up as a see-through gap in the browser, your copy of Fern is an older one. Pull the latest version and install it again.
 
 **What's happening here?**
 - `TextInputConfig(100, 100, 200, 30)`: Position (100,100) with size 200x30 pixels
@@ -509,6 +486,7 @@ public:
         : validator_(validator) {
         
         input_ = TextInput(config);
+        message_ = Text(Point(100, 140), "", 1, Colors::Red);
         
         input_->onTextChanged.connect([this](const std::string& text) {
             bool isValid = validator_(text);
@@ -517,20 +495,12 @@ public:
     }
     
     void updateValidationState(bool isValid) {
-        TextInputStyle style = input_->getConfig().getStyle();
-        
-        if (isValid) {
-            style.borderColor(Colors::Green);
-        } else {
-            style.borderColor(Colors::Red);
-        }
-        
-        // Update style (you'd need to implement this)
-        // input_->setStyle(style);
+        message_->setText(isValid ? "" : "Please check this field");
     }
     
 private:
     std::shared_ptr<TextInputWidget> input_;
+    std::shared_ptr<TextWidget> message_;
     std::function<bool(const std::string&)> validator_;
 };
 

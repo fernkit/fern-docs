@@ -1,44 +1,6 @@
-# Radio Button Guide
+# Radio Button
 
-Radio buttons represent one of the most fundamental concepts in human decision-making: mutually exclusive choice. Named after the mechanical push buttons on car radios where pressing one button would release all others, radio buttons embody the principle that sometimes we must choose exactly one option from a set of possibilities.
-
-This guide explores not just how to create radio buttons in Fern, but the cognitive psychology of choice presentation, the design principles that make radio button groups immediately understandable, and the subtle interface patterns that guide users toward confident decisions.
-
-## Understanding Choice Architecture
-
-```cpp
-// Radio buttons make these exclusive relationships visually clear
-auto genderGroup = RadioGroup();
-
-auto maleOption = RadioButton(RadioButtonConfig(100, 100, "Male", "gender"), true);
-auto femaleOption = RadioButton(RadioButtonConfig(100, 130, "Female", "gender"), true);
-auto nonBinaryOption = RadioButton(RadioButtonConfig(100, 160, "Non-binary", "gender"), true);
-
-// The group ensures only one can be selected
-genderGroup->addButton(maleOption);
-genderGroup->addButton(femaleOption);
-genderGroup->addButton(nonBinaryOption);
-```
-
-### Cognitive Load and Decision Making
-
-Radio buttons reduce cognitive load by:
-
-- **Constraining Options**: Users know exactly how many choices they have
-- **Showing Current State**: The selected option is always visible
-- **Preventing Errors**: Impossible to have invalid state (no selection or multiple selections)
-- **Enabling Comparison**: All options are visible simultaneously for easy comparison
-
-## Radio Button Philosophy in Fern
-
-Fern's radio buttons follow several design principles:
-
-- **Automatic Grouping**: Radio buttons automatically manage mutual exclusion
-- **Visual Clarity**: Selection state is immediately obvious
-- **Consistent Interaction**: Click anywhere (button or label) to select
-- **Group Coordination**: Groups handle all inter-button communication
-- **Event-Driven**: Rich event system for reactive programming
-- **Flexible Styling**: Appearance adapts to different design contexts
+Radio buttons let people choose one option from a few. Add them to a `RadioGroup`, and selecting one clears the others.
 
 ## Your First Radio Button Group
 
@@ -46,69 +8,38 @@ Let's start with a simple example that demonstrates the core concepts:
 
 ```cpp
 #include <fern/fern.hpp>
+#include <iostream>
 
 using namespace Fern;
 
 int main() {
-    setupFern();
-    
-    // Create a radio button group for theme selection
-    auto themeGroup = RadioGroup();
-    
-    // Create individual radio buttons
-    auto lightTheme = RadioButton(RadioButtonConfig(100, 100, "Light Theme", "theme")
-        .selected(true)  // Default selection
-        .style(RadioButtonStyle()
-            .backgroundColor(Colors::White)
-            .borderColor(Colors::Gray)
-            .selectedColor(Colors::Blue)
-            .textColor(Colors::Black)
-            .radius(8)
-            .spacing(10)), true);
-    
-    auto darkTheme = RadioButton(RadioButtonConfig(100, 140, "Dark Theme", "theme")
-        .style(RadioButtonStyle()
-            .backgroundColor(Colors::White)
-            .borderColor(Colors::Gray)
-            .selectedColor(Colors::Blue)
-            .textColor(Colors::Black)
-            .radius(8)
-            .spacing(10)), true);
-    
-    auto autoTheme = RadioButton(RadioButtonConfig(100, 180, "Auto Theme", "theme")
-        .style(RadioButtonStyle()
-            .backgroundColor(Colors::White)
-            .borderColor(Colors::Gray)
-            .selectedColor(Colors::Blue)
-            .textColor(Colors::Black)
-            .radius(8)
-            .spacing(10)), true);
-    
-    // Add buttons to group for mutual exclusion
-    themeGroup->addButton(lightTheme);
-    themeGroup->addButton(darkTheme);
-    themeGroup->addButton(autoTheme);
-    
-    // React to selection changes
-    themeGroup->onSelectionChanged.connect([](std::shared_ptr<RadioButtonWidget> selected) {
+    Fern::initialize();
+
+    auto style = RadioButtonStyle()
+        .backgroundColor(Colors::White)
+        .borderColor(Colors::Gray)
+        .selectedColor(Colors::Blue)
+        .textColor(Colors::Black)
+        .radius(8)
+        .spacing(10);
+
+    // The last argument adds each one to the screen
+    auto light = RadioButton(RadioButtonConfig(100, 100, "Light Theme", "theme").selected(true).style(style), true);
+    auto dark = RadioButton(RadioButtonConfig(100, 140, "Dark Theme", "theme").style(style), true);
+    auto system = RadioButton(RadioButtonConfig(100, 180, "Auto Theme", "theme").style(style), true);
+
+    // Only one button in a group can be selected
+    auto themes = RadioGroup();
+    themes->addButton(light);
+    themes->addButton(dark);
+    themes->addButton(system);
+
+    themes->onSelectionChanged.connect([](std::shared_ptr<RadioButtonWidget> selected) {
         std::cout << "Theme changed to: " << selected->getText() << std::endl;
-        
-        // Apply the selected theme
-        if (selected->getText() == "Light Theme") {
-            applyLightTheme();
-        } else if (selected->getText() == "Dark Theme") {
-            applyDarkTheme();
-        } else {
-            applyAutoTheme();
-        }
     });
-    
-    while (shouldKeepRunning()) {
-        processInput();
-        render();
-    }
-    
-    return 0;
+
+    Fern::setDrawCallback([] { Draw::fill(Colors::White); });
+    Fern::startRenderLoop();
 }
 ```
 
@@ -715,7 +646,7 @@ Radio buttons work well with other widgets:
 
 ```cpp
 // Radio buttons with apply button
-auto applyButton = Button(ButtonConfig(x, y, "Apply"));
+auto applyButton = Button(ButtonConfig(x, y, 120, 40, "Apply"));
 applyButton->onClick.connect([=]() {
     // Apply the selected radio button settings
     if (highQuality->isSelected()) {

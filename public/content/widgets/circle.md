@@ -1,28 +1,6 @@
-# Circle Widget Guide
+# Circle
 
-Circles are fundamental geometric shapes that appear everywhere in user interfaces - from buttons and icons to decorative elements and interactive indicators. In this guide, you'll learn how to create, style, and make circles interactive in Fern, while understanding the mathematical principles behind drawing perfect circles on pixel-based displays.
-
-## Understanding Circles in Digital Graphics
-
-Drawing a circle on a pixel grid is more complex than it first appears. A perfect mathematical circle is a continuous curve, but pixels are discrete squares. To create the illusion of a smooth circle, we need to:
-
-1. **Calculate which pixels to fill**: Using mathematical formulas to determine which pixels best approximate the circle
-2. **Handle anti-aliasing**: Making edges appear smooth despite the pixel grid
-3. **Manage the center point**: Defining where the circle is positioned
-4. **Control the radius**: Determining the size accurately
-
-Fern handles all this complexity while exposing a simple, intuitive API.
-
-## Circle Philosophy in Fern
-
-Circles in Fern are **center-positioned and radius-defined**. This means:
-
-- **Position** refers to the center point, not a corner
-- **Radius** determines size, making scaling intuitive
-- **Color** is solid fill (no outline-only circles)
-- **Interactivity** is built-in through signals
-
-This approach mirrors how we think about circles naturally - as shapes with a center and a distance extending outward.
+`Circle` draws a filled circle. Its position is the top left corner of the square around it, not the center. It can also respond to the mouse with `onClick` and `onHover`.
 
 ## Your First Circle
 
@@ -34,57 +12,37 @@ Let's start with the simplest possible circle:
 using namespace Fern;
 
 int main() {
-    // Initialize Fern
-    setupFern();
-    
-    // Create a red circle with radius 50, centered at (200, 150)
-    auto circle = Circle(50, Point(200, 150), Colors::Red);
-    
-    // Start the game loop
-    while (shouldKeepRunning()) {
-        processInput();
-        render();
-    }
-    
-    return 0;
+    Fern::initialize();
+
+    // A red circle with radius 50, in a square that starts at (200, 150)
+    Circle(50, Point(200, 150), Colors::Red);
+
+    Fern::setDrawCallback([] { Draw::fill(Colors::Black); });
+    Fern::startRenderLoop();
 }
 ```
 
 **What's happening here?**
 - `50`: Radius in pixels (the circle extends 50 pixels from its center in all directions)
-- `Point(200, 150)`: Center position (200 pixels from left, 150 pixels from top)
+- `Point(200, 150)`: The top left corner of the square around the circle, so its center is at (250, 200)
 - `Colors::Red`: Fill color using Fern's color system
 
 The resulting circle will be 100x100 pixels total (diameter = radius × 2).
 
-## Circle Positioning: Center vs Corner
+## Position
 
-Unlike rectangles that are often positioned by their top-left corner, circles are positioned by their center. This makes positioning intuitive:
+A circle is placed by the top left corner of the square around it, like other widgets. Its center is one radius further right and down. To place a circle by its center, subtract the radius:
 
 ```cpp
-// Screen center (assuming 800x600 screen)
-auto centerCircle = Circle(30, Point(400, 300), Colors::Blue);
+// The circle touches the top left corner of the window
+auto cornerCircle = Circle(25, Point(0, 0), Colors::Green);
 
-// Top-left area (circle will be partially visible)
-auto cornerCircle = Circle(25, Point(25, 25), Colors::Green);
-
-// The center of cornerCircle is at (25,25), so the circle extends from (0,0) to (50,50)
+// The center is at (400, 300)
+int radius = 30;
+auto centerCircle = Circle(radius, Point(400 - radius, 300 - radius), Colors::Blue);
 ```
 
-**Visual Understanding:**
-```
-Screen coordinates (0,0) at top-left
-
-    25 pixels
-    |
-    v
-25--●────────────────
-    |░░░░░            ← Circle extends 25px in all directions
-    |░░░░░            from center point (25,25)
-    |░░░░░
-    |░░░░░
-    |
-```
+`Draw::circle`, which draws a circle from the draw callback, is different. It takes the center.
 
 ## Making Circles Interactive
 
@@ -153,10 +111,9 @@ growingCircle->setRadius(newRadius);
 // Create a circle that follows the mouse
 auto follower = Circle(25, Point(0, 0), Colors::Yellow);
 
-// In your input handling:
-if (input.mousePosition.x != -1) { // Mouse is on screen
-    follower->setPosition(input.mousePosition);
-}
+// In your draw callback. The radius is subtracted to center it on the mouse.
+const InputState& input = Input::getState();
+follower->setPosition(Point(input.mouseX - 25, input.mouseY - 25));
 ```
 
 ### Color Transitions
@@ -380,7 +337,7 @@ private:
 };
 
 // Usage - circle color reflects system state
-LiveCircle systemStatus(Point(50, 50), []() {
+LiveCircle systemStatus(Point(50, 50), []() -> uint32_t {
     return isSystemHealthy() ? Colors::Green : Colors::Red;
 });
 ```
@@ -412,11 +369,11 @@ std::vector<CircleNode> nodes;
 
 1. **Position outside screen bounds**:
 ```cpp
-// Bad: Circle center at (50, 50) with radius 100 extends off-screen
-auto offScreen = Circle(100, Point(50, 50), Colors::Red);
+// Bad: this starts at the right edge of a window 800 pixels wide
+auto offScreen = Circle(50, Point(800, 100), Colors::Red);
 
-// Good: Account for radius in positioning
-auto onScreen = Circle(50, Point(100, 100), Colors::Red);
+// Good: leave room for the whole width, which is twice the radius
+auto onScreen = Circle(50, Point(700, 100), Colors::Red);
 ```
 
 2. **Color matches background**:
@@ -473,7 +430,7 @@ for (int i = 0; i < 1000; i++) {
 Circles in Fern provide a perfect foundation for creating interactive, dynamic interfaces. Whether you're building button systems, progress indicators, or decorative elements, understanding circle positioning, interactivity, and performance characteristics will help you create beautiful, responsive user interfaces.
 
 Key takeaways:
-- **Center-positioned**: Circles are positioned by their center point, making placement intuitive
+- **Position**: A circle is placed by the top left corner of the square around it
 - **Built-in interactivity**: onClick and onHover signals provide easy event handling
 - **Dynamic updates**: Radius, position, and color can be changed during runtime
 - **Layout integration**: Circles work seamlessly with Fern's layout system  
@@ -498,7 +455,7 @@ int height = circle->getHeight();  // Returns radius * 2
 ### Position and Size
 
 ```cpp
-// Position is the center of the circle
+// Position is the top left corner of the square around the circle
 auto circle = Circle(30, Point(100, 100), Colors::Red);
 
 // Width and height are automatic based on radius
@@ -919,7 +876,8 @@ int screenHeight = Fern::getHeight();
 int baseRadius = 30;
 int scaledRadius = std::max(20, (screenWidth * baseRadius) / 800);
 
-auto responsiveCircle = Circle(scaledRadius, Point(screenWidth/2, screenHeight/2), Colors::Green);
+auto responsiveCircle = Circle(scaledRadius,
+    Point(screenWidth / 2 - scaledRadius, screenHeight / 2 - scaledRadius), Colors::Green);
 ```
 
 ### 5. Performance Considerations

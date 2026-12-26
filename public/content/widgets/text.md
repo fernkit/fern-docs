@@ -1,27 +1,10 @@
-# Text Widget Guide
+# Text
 
-Text is the foundation of almost every user interface - from simple labels to complex documents. In this guide, you'll learn not just how to display text in Fern, but understand the fundamental concepts behind text rendering, typography, and how pixels become readable information.
+`Text` draws a line of text at a position. It can use Fern's built-in bitmap font, which looks pixelated and needs no files, or a TrueType font that you load.
 
-## Understanding Text in Digital Interfaces
+With the bitmap font the size is a scale, so 2 draws letters 16 pixels tall. With a TrueType font it is the height in pixels.
 
-Before diving into Fern's text system, let's understand what's actually happening when text appears on your screen. Every letter you see is composed of tiny colored pixels arranged in specific patterns. A computer needs to:
-
-1. **Know what to draw**: The text content itself
-2. **Know where to draw it**: Position coordinates  
-3. **Know how to draw it**: Font, size, color, alignment
-4. **Calculate the pixel patterns**: Transform character data into visual pixels
-5. **Handle different rendering methods**: Bitmap fonts vs scalable fonts
-
-Fern exposes this entire pipeline, letting you see and control each step.
-
-## Text Philosophy in Fern
-
-Fern takes a **dual-approach** to text rendering:
-
-- **Bitmap Fonts**: Small, pixelated, retro-style text perfect for game interfaces and compact displays
-- **TTF Fonts**: Smooth, scalable fonts suitable for documents and modern interfaces
-
-This isn't just about aesthetics - these represent two fundamentally different approaches to storing and rendering text. Bitmap fonts store each character as a pre-drawn pixel pattern, while TTF fonts store mathematical descriptions that can be scaled to any size.
+The bitmap font has letters, digits, spaces and the characters `+ - * / = ( ) . , : ! ? % '`. It draws `*` as × and `/` as ÷, and leaves a gap for anything else. Use a TrueType font when you need other characters.
 
 ## Your First Text Widget
 
@@ -33,19 +16,13 @@ Let's start with the simplest possible text:
 using namespace Fern;
 
 int main() {
-    // Initialize Fern
-    setupFern();
-    
-    // Simple text at position 100, 50
-    auto text = Text(Point(100, 50), "Hello, Fern!", 2, Colors::White);
-    
-    // Start the game loop
-    while (shouldKeepRunning()) {
-        processInput();
-        render();
-    }
-    
-    return 0;
+    Fern::initialize();
+
+    // Text at (100, 50), at twice the base size
+    Text(Point(100, 50), "Hello, Fern!", 2, Colors::White);
+
+    Fern::setDrawCallback([] { Draw::fill(Colors::Black); });
+    Fern::startRenderLoop();
 }
 ```
 
@@ -310,21 +287,18 @@ Text widgets can be updated after creation:
 // Create initial text
 auto counter = Text(Point(100, 50), "Count: 0", 2, Colors::White);
 
-// Later, update the content
+// Update it once per frame
 int count = 0;
-while (shouldKeepRunning()) {
-    // Update text content
-    counter->setText("Count: " + std::to_string(count));
-    
-    // You can also update styling
+Fern::setDrawCallback([=]() mutable {
+    Draw::fill(Colors::Black);
+
+    counter->setText("Count: " + std::to_string(++count));
+
+    // You can also change the style
     if (count > 10) {
         counter->setColor(Colors::Red);
     }
-    
-    count++;
-    processInput();
-    render();
-}
+});
 ```
 
 ## Text in Layouts

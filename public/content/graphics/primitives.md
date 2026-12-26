@@ -1,6 +1,6 @@
-# Graphics Primitives Guide
+# Drawing Primitives
 
-Every complex interface begins with simple shapes - rectangles that become buttons, circles that become indicators, lines that create borders and separators. In this guide, you'll learn not just how to draw shapes in Fern, but how to think about visual composition, understand the mathematics behind computer graphics, and create interfaces that feel both precise and beautiful.
+The `Draw` functions paint rectangles, circles, lines and rounded rectangles straight onto the canvas. Call them from the draw callback.
 
 ## Understanding Computer Graphics Fundamentals
 
@@ -10,8 +10,7 @@ Your screen is a grid of millions of tiny colored squares called pixels. When yo
 
 1. **Coordinate Systems**: Computers use (x, y) coordinates where (0, 0) is typically the top-left corner
 2. **Rasterization**: Converting mathematical shapes into pixel patterns
-3. **Alpha Blending**: Combining colors when shapes overlap or have transparency
-4. **Anti-aliasing**: Smoothing edges by using intermediate colors
+3. **Overlap**: Each shape replaces the pixels under it. Fern does not blend colors or smooth the edges of shapes
 
 ```cpp
 // A rectangle isn't just a shape - it's a mathematical description
@@ -162,44 +161,36 @@ Let's create a complete interface element that demonstrates how primitives work 
 
 using namespace Fern;
 
-// Create a user profile card using primitive shapes
-auto createProfileCard = [](Canvas* canvas, int x, int y) {
-    // Card background with soft shadow effect
-    Draw::roundedRect(x + 3, y + 3, 250, 120, 12, 0x20000000);  // Shadow
-    Draw::roundedRect(x, y, 250, 120, 12, Colors::White);        // Card background
-    
-    // Avatar circle  
-    Draw::circle(x + 40, y + 35, 20, Colors::LightGray);         // Avatar background
-    Draw::circle(x + 40, y + 35, 18, Colors::Primary);           // Avatar color
-    
-    // Status indicator
-    Draw::circle(x + 55, y + 45, 6, Colors::Success);            // Online status
-    
-    // Name underline
+// A user profile card made of primitive shapes
+void drawProfileCard(int x, int y) {
+    // Card with a solid shadow
+    Draw::roundedRect(x + 4, y + 4, 250, 120, 12, Colors::Gray);
+    Draw::roundedRect(x, y, 250, 120, 12, Colors::White);
+
+    // Avatar and online status
+    Draw::circle(x + 40, y + 35, 20, Colors::LightGray);
+    Draw::circle(x + 40, y + 35, 18, Colors::Primary);
+    Draw::circle(x + 55, y + 45, 6, Colors::Success);
+
+    // Name underline, action button and separator
     Draw::line(x + 70, y + 45, x + 200, y + 45, 2, Colors::Primary);
-    
-    // Action button
     Draw::roundedRect(x + 70, y + 60, 80, 30, 6, Colors::Primary);
-    
-    // Separator line
     Draw::line(x + 20, y + 100, x + 230, y + 100, 1, Colors::LightGray);
-};
+}
 
 int main() {
-    setupFern();
-    auto canvas = getCanvas();
-    
-    // Background
-    Draw::fill(Colors::LightGray);
-    
-    // Create multiple profile cards
-    createProfileCard(canvas, 50, 50);
-    createProfileCard(canvas, 350, 50);
-    createProfileCard(canvas, 50, 200);
-    createProfileCard(canvas, 350, 200);
-    
-    runFern();
-    return 0;
+    Fern::initialize();
+
+    Fern::setDrawCallback([]() {
+        Draw::fill(Colors::LightGray);
+
+        drawProfileCard(50, 50);
+        drawProfileCard(350, 50);
+        drawProfileCard(50, 200);
+        drawProfileCard(350, 200);
+    });
+
+    Fern::startRenderLoop();
 }
 ```
 

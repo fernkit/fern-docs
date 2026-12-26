@@ -276,8 +276,8 @@ Create overlay scenes that don't replace the background:
 class PauseScene : public Scene {
 public:
     void render() override {
-        // Semi-transparent overlay
-        Draw::fill(0x80000000); // 50% transparent black
+        // Fern does not blend colors, so cover only part of the screen
+        Draw::roundedRect(200, 150, 400, 300, 12, Colors::Charcoal);
         Scene::render();
     }
 };
@@ -368,7 +368,7 @@ public:
     }
     
     void render() override {
-        Draw::fill(0x80000000); // Semi-transparent overlay
+        Draw::roundedRect(200, 150, 400, 300, 12, Colors::Charcoal);
         Scene::render();
     }
 };
@@ -596,8 +596,8 @@ public:
     }
     
     void render() override {
-        uint8_t alpha = static_cast<uint8_t>(fadeAmount * 255);
-        Draw::fill(Colors::Black | (alpha << 24));
+        // Fade the background color to black
+        Draw::fill(Colors::blendColors(Colors::DarkBlue, Colors::Black, std::min(fadeAmount, 1.0f)));
     }
 };
 ```

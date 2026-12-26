@@ -1,49 +1,25 @@
 # Getting Started with Fern
 
-Welcome to Fern, a interesting approach to building user interfaces. This guide will take you from complete beginner to creating your first interactive application, while teaching you fundamental concepts about how user interfaces actually work under the hood.
+Fern is a small UI library written in C++. This guide installs it, builds a first program and then introduces drawing, widgets, layouts and state.
 
 ## What is Fern?
 
-Fern is a zero-dependency UI library written in C++ that takes a fundamentally different approach to user interface development. Unlike traditional frameworks that rely on browser APIs, GPU frameworks, or existing graphics libraries, Fern manually paints every single pixel on the screen. It's part of a larger ecosystem called FernKit, which includes several interconnected tools designed to work together seamlessly.
+Fern draws a user interface by working out the color of every pixel itself. Text, buttons, sliders and layouts are all written in C++, with no GPU code and no browser controls. The operating system or the browser only shows the finished picture, through X11 on Linux and a canvas on the web.
 
-Think of it like this: if you've ever wondered how text appears on your screen, how buttons know when you click them, or how layouts automatically arrange themselves, Fern exposes all of these low-level details while still providing a clean, modern API. It's educational by design, letting you see and understand the building blocks that other frameworks hide from you.
+It is a personal project for learning how interfaces work, so the code is kept small enough to read. Version 0.1.0 is an early release and has rough edges.
 
-### The FernKit Ecosystem
+### What it includes
 
-Fern doesn't exist in isolation. It's part of FernKit, a collection of tools that work together like components of a natural ecosystem:
+- **Drawing**: Rectangles, circles, lines and text, drawn straight onto a block of pixels
+- **Widgets**: Text, buttons, text inputs, sliders, dropdowns, radio buttons and progress bars
+- **Layouts**: Rows, columns, centering and padding, inspired by Flutter
+- **Signals**: Connect a function to a widget and it runs when something happens, as in Qt
+- **Linux and the web**: The same code opens a window on Linux or compiles to WebAssembly
 
-- **Terra**: The underlying orchestrator that manages the entire development experience. Think of Terra as the soil and bedrock - it provides the foundation that nurtures everything else. Terra handles project management, build processes, and coordinates between different parts of your application.
+### The other tools
 
-- **Fern**: The UI library itself, growing from Terra's foundation. Like a real fern plant, it starts small but can grow into complex, beautiful interfaces. It renders everything from basic shapes to sophisticated layouts.
-
-- **Gleeb**: A Language Server Protocol (LSP) implementation that provides intelligent code completion, error checking, and development assistance. Like beneficial bacteria in soil that help plants grow, Gleeb works quietly in the background to enhance your development experience with Fern.
-
-As the project motto says: "A fern is small. It grows. It renders from nothing."
-
-### How Fern is Different
-
-Fern doesn't use browser canvas APIs, WebGL, DirectX, OpenGL, or any other graphics frameworks. Instead, it implements everything manually:
-
-- **Manual pixel-by-pixel rendering**: Every dot of color you see is explicitly calculated and placed by Fern's rendering engine
-- **Custom drawing pipeline**: Lines, rectangles, circles, and text are all drawn using mathematical algorithms that manipulate individual pixels
-- **Declarative layout engine**: Inspired by Flutter's widget tree, you describe what you want and Fern figures out how to arrange it
-- **Cross-platform compatibility**: The same code runs natively on Linux and compiles to WebAssembly for browsers
-- **Zero external dependencies**: No graphics libraries, no framework dependencies - just pure C++ and mathematical rendering
-
-### Notable Features
-
-- **Educational by Design**: See exactly how UI rendering works at the pixel level
-- **Declarative Layouts**: Use familiar concepts like Rows, Columns, and Containers to build interfaces
-- **Custom Drawing Pipeline**: Complete control over how everything looks, with no "black box" rendering
-- **Cross-Platform**: Native performance on desktop, WebAssembly for web deployment
-- **Lightweight**: No massive framework dependencies or complex build chains
-- **Signal-Slot System**: Clean, type-safe event handling inspired by Qt and modern reactive programming
-
-### Why Fern Exists
-
-Most developers never get to see how user interfaces actually work. We use high-level frameworks that hide the complexity, but this also hides the understanding. Fern exists to bridge that gap - it's for developers who want to learn how text rendering works, how input events bubble through widget hierarchies, how layout algorithms calculate positions, and how all of this comes together to create the interactive applications we use every day.
-
-It's a graphics engine for people who want to understand graphics engines, a UI framework for those curious about what happens under the hood of UI frameworks.
+- **Terra** is the command line tool that creates, builds and runs Fern projects
+- **Gleeb** is a language server that gives editors code completion and error checking for Fern
 
 ## Prerequisites
 
@@ -65,19 +41,19 @@ Fern requires several system libraries for graphics and windowing support:
 **Ubuntu/Debian:**
 ```bash
 sudo apt-get update
-sudo apt-get install build-essential pkg-config cmake make git python3
+sudo apt-get install build-essential pkg-config cmake make git python3 python3-pip
 sudo apt-get install libx11-dev libxext-dev libfontconfig1-dev libfreetype6-dev
 ```
 
 **CentOS/RHEL/Fedora:**
 ```bash
 sudo dnf groupinstall 'Development Tools'
-sudo dnf install cmake pkgconfig make git python3 libX11-devel libXext-devel fontconfig-devel freetype-devel
+sudo dnf install cmake pkgconfig make git python3 python3-pip libX11-devel libXext-devel fontconfig-devel freetype-devel
 ```
 
 **Arch Linux:**
 ```bash
-sudo pacman -S base-devel cmake pkg-config make git python3 libx11 libxext fontconfig freetype2
+sudo pacman -S base-devel cmake pkg-config make git python3 python-pip libx11 libxext fontconfig freetype2
 ```
 
 ### Optional: Emscripten SDK (for Web Development)
@@ -585,20 +561,6 @@ Notice how we manually position each widget:
 
 This approach works for simple interfaces, but as you'll see later, manual positioning becomes difficult to maintain as your applications grow more complex.
 
-```cpp
-void draw() {
-    Draw::fill(ModernColors::BackgroundDark);
-}
-
-int main() {
-    Fern::initialize(600, 500);
-    setupUI();
-    Fern::setDrawCallback(draw);
-    Fern::startRenderLoop();
-    return 0;
-}
-```
-
 
 ### Understanding Widget Styling
 
@@ -640,11 +602,11 @@ textStyle.color(ModernColors::TextPrimary)        // Text color
          .padding(10)                             // Spacing
          .alignment(1);                           // Center alignment
 
-ContainerStyle containerStyle;
-containerStyle.backgroundColor(ModernColors::SurfaceElevated)
-              .borderRadius(12)                   // Rounded corners
-              .shadow(true, 0xFF000000, 4)        // Drop shadows
-              .padding(20);                       // Internal spacing
+ButtonStyle buttonStyle;
+buttonStyle.normalColor(ModernColors::AccentBlue)  // Background
+           .hoverColor(ModernColors::AccentGreen)  // While the mouse is over it
+           .textColor(ModernColors::TextPrimary)   // Label color
+           .borderRadius(12);                      // Rounded corners
 ```
 
 **Color Palette Best Practices:**
@@ -675,8 +637,8 @@ Each widget type has specialized styling options. Check out the examples in your
 
 - `ButtonStyle` - hover states, borders, text styling
 - `TextStyle` - fonts, alignment, backgrounds, shadows  
-- `ContainerStyle` - layouts, spacing, borders, backgrounds
-- `InputStyle` - focus states, placeholder styling, validation
+- `TextInputStyle` - borders, focus color, cursor color
+- `SliderStyle` - track, fill and thumb colors
 
 This declarative approach means you describe the appearance you want, and Fern handles all the complexity of rendering, state management, and smooth visual transitions.
 
@@ -728,7 +690,7 @@ void setupUI() {
     auto centerWidget = std::make_shared<CenterWidget>(0, 0, width, height);
     
     // Add a column layout to the center widget
-    centerWidget->add(Column(children));
+    centerWidget->add(Column(children, false, MainAxisAlignment::Center));
     
     addWidget(centerWidget);
 }
@@ -753,9 +715,9 @@ Layouts support different alignment options:
 You can customize how children are arranged:
 
 ```cpp
-auto column = Column(children);
-column.setMainAxisAlignment(MainAxisAlignment::Center);    // Center vertically
-column.setCrossAxisAlignment(CrossAxisAlignment::Start);   // Align left horizontally
+auto column = Column(children, false,
+    MainAxisAlignment::Center,     // Center vertically
+    CrossAxisAlignment::Start);    // Align left horizontally
 ```
 
 Similar concepts apply to Row widgets, but with axes swapped - main axis is horizontal, cross axis is vertical.
@@ -809,7 +771,7 @@ void setupUI() {
     int width = Fern::getWidth();
     int height = Fern::getHeight();
     auto centerWidget = std::make_shared<CenterWidget>(0, 0, width, height);
-    centerWidget->add(Column(children));
+    centerWidget->add(Column(children, false, MainAxisAlignment::Center));
     addWidget(centerWidget);
 }
 ```
@@ -858,32 +820,20 @@ The entire process is designed to be fast and seamless, so you can focus on buil
 
 ## Next Steps
 
-Congratulations! You now understand the fundamental concepts of Fern:
-
-- How pixel-level rendering creates user interfaces
-- The game loop and frame-based drawing
-- Widget systems and automatic management
-- Signal-slot event handling
-- Layout systems for responsive design
-- State management with static variables
-
 ### What to Explore Next
 
 1. **More Widgets**: Explore TextInput, Slider, RadioButton, and other built-in widgets
 2. **Advanced Layouts**: Learn about Row widgets, Expanded widgets for flexible sizing, and nested layouts
 3. **Custom Widgets**: Create your own widget classes by inheriting from the base Widget class
 4. **Scene Management**: For complex applications, use Fern's scene system to organize different screens
-5. **Font System**: Integrate TTF fonts for beautiful typography
+5. **Font System**: Load TrueType fonts
 6. **Advanced Graphics**: Combine widgets with custom drawing for unique effects
 
 ### Getting Help
 
-If you run into issues or have questions:
-
-1. **Documentation**: Check the `docs/` directory for detailed guides on specific topics
-2. **Examples**: Look at the example programs in `examples/cpp/` for inspiration and patterns
-3. **Community**: Join the FernKit community for discussions and support
-4. **Source Code**: Fern is open source - you can read the implementation to understand how everything works
+- **Examples**: The [Basic Examples](examples/basic.md) page has ten complete programs, and there are more in `examples/cpp/` in the Fern repository
+- **Source code**: Fern is open source, so you can read how each part works
+- **Issues**: Report a problem on [GitHub](https://github.com/fernkit/fern/issues)
 
 ### Troubleshooting Common Issues
 
@@ -894,5 +844,3 @@ If you run into issues or have questions:
 **Widgets Not Responding**: Check that you're calling `addWidget()` to register widgets with the widget manager.
 
 **Layout Issues**: Remember to use `Point(0, 0)` for widget positions when using layout widgets.
-
-Remember, Fern is designed to be educational. When something doesn't work as expected, it's often an opportunity to understand how user interfaces actually function at a fundamental level. Don't hesitate to experiment, read the source code, and explore the low-level details that other frameworks hide from you.

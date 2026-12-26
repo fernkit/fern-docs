@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex">
+    <title>Fern widgets</title>
+    <style>
+        html, body { margin: 0; height: 100%; overflow: hidden; background: #1d1612; }
+        canvas { display: block; image-rendering: pixelated; background: #1d1612; }
+        /* A real field over the one Fern draws, so phones show their keyboard. */
+        input {
+            position: absolute; box-sizing: border-box; margin: 0; padding: 0; border: 0;
+            background: none; color: transparent; caret-color: transparent; font-size: 16px; pointer-events: none;
+        }
+        input::selection { background: none; }
+        input:focus-visible { outline: 3px solid #f4ebdd; outline-offset: 3px; }
+        @media (pointer: coarse) { input { pointer-events: auto; } input:focus-visible { outline: 0; } }
+        #canvas-container { position: absolute; visibility: hidden; pointer-events: none; }
+    </style>
+</head>
+<body>
+    <canvas id="canvas" role="img" aria-label="Eight working Fern widgets. Each is described on its own page, linked below it."></canvas>
+    <div id="canvas-container"></div>
+    <input aria-label="Text input" value="Fern" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <script src="page.js"></script>
+    <script>
+        var page = fernPage({ scale: function () { return 2; } });
+        var field = document.querySelector('input'), spot;
+
+        // The same place that arrange() in widgets.cpp puts the text input.
+        function place() {
+            var w = Math.ceil(innerWidth / 2), columns = Math.ceil(innerHeight / 2) < 250 ? 4 : 2;
+            var wide = Math.min(100, Math.trunc(w / columns) - 12), x = w / columns * 1.5;
+            spot = x;
+            field.maxLength = Math.trunc(wide / 14);
+            field.style.cssText = 'left:' + (x * 2 - wide) + 'px;top:46px;width:' + wide * 2 + 'px;height:44px';
+        }
+        place();
+        addEventListener('resize', place);
+        page.type(field, function () { return [spot, 34]; });
+
+        // The open list covers the link under the dropdown, so the site hides that link.
+        window.onListOpen = function (open) {
+            if (frameElement) frameElement.parentNode.classList.toggle('list-open', !!open);
+        };
+    </script>
+    {{{ SCRIPT }}}
+</body>
+</html>

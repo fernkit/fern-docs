@@ -14,10 +14,7 @@ This comprehensive guide outlines best practices for developing robust, maintain
 6. [UI/UX Design Principles](#uiux-design-principles)
 7. [Testing Strategies](#testing-strategies)
 8. [Cross-Platform Considerations](#cross-platform-considerations)
-9. [Security Practices](#security-practices)
-10. [Debugging and Profiling](#debugging-and-profiling)
-11. [Documentation and Maintenance](#documentation-and-maintenance)
-12. [Common Pitfalls](#common-pitfalls)
+9. [Common Pitfalls](#common-pitfalls)
 
 ## Code Organization
 
@@ -730,7 +727,7 @@ public:
         uint32_t textColor = highContrast_ ? 0xFF000000 : 0xFFFFFFFF;
         
         // Draw button
-        Fern::Canvas::drawRect(x, y, width, height, bgColor);
+        Fern::Draw::rect(x, y, width, height, bgColor);
         
         // Draw text with appropriate size
         int fontSize = static_cast<int>(16 * textScale_);
@@ -770,7 +767,7 @@ public:
         TestRenderer renderer(100, 100);
         
         // Act
-        renderer.drawRect(10, 10, 20, 20, 0xFFFF0000);
+        Draw::rect(10, 10, 20, 20, 0xFFFF0000);
         
         // Assert
         assert(renderer.getPixel(15, 15) == 0xFFFF0000);
@@ -783,8 +780,8 @@ public:
         TestRenderer renderer(100, 100);
         
         // Test edge cases
-        renderer.drawRect(90, 90, 20, 20, 0xFF00FF00); // Partially off-screen
-        renderer.drawRect(-10, -10, 20, 20, 0xFF0000FF); // Partially on-screen
+        Draw::rect(90, 90, 20, 20, 0xFF00FF00); // Partially off-screen
+        Draw::rect(-10, -10, 20, 20, 0xFF0000FF); // Partially on-screen
         
         // Should not crash and should handle clipping
         assert(renderer.getPixel(95, 95) == 0xFF00FF00);
@@ -837,14 +834,11 @@ public:
 class PlatformSpecificFeatures {
 public:
     void enablePlatformFeatures() {
-        auto renderer = Fern::createRenderer();
-        std::string platform = renderer->getPlatformName();
-        
-        if (platform.find("Linux") != std::string::npos) {
-            enableLinuxFeatures();
-        } else if (platform.find("Web") != std::string::npos) {
-            enableWebFeatures();
-        }
+#ifdef __EMSCRIPTEN__
+        enableWebFeatures();
+#else
+        enableLinuxFeatures();
+#endif
     }
     
 private:
@@ -852,7 +846,6 @@ private:
         // Enable features specific to Linux
         // - File system access
         // - System notifications
-        // - Hardware acceleration
     }
     
     void enableWebFeatures() {
@@ -877,14 +870,11 @@ public:
         loadBaseConfig();
         
         // Load platform-specific overrides
-        auto renderer = Fern::createRenderer();
-        std::string platform = renderer->getPlatformName();
-        
-        if (platform.find("Linux") != std::string::npos) {
-            loadLinuxConfig();
-        } else if (platform.find("Web") != std::string::npos) {
-            loadWebConfig();
-        }
+#ifdef __EMSCRIPTEN__
+        loadWebConfig();
+#else
+        loadLinuxConfig();
+#endif
     }
     
 private:
@@ -895,7 +885,6 @@ private:
     }
     
     void loadLinuxConfig() {
-        config_["renderer.hardware_accel"] = "true";
         config_["audio.system"] = "alsa";
     }
     
@@ -997,45 +986,14 @@ public:
 ### Input Handling Issues
 
 ```cpp
-// Bad: Polling input every frame
-class BadInputHandler {
-public:
-    void update() {
-        // Inefficient - checking all keys every frame
-        for (int i = 0; i < 256; ++i) {
-            if (isKeyPressed(i)) {
-                handleKeyPress(i);
-            }
-        }
-    }
-};
+// Bad: a separate list of keys that has to be kept up to date by hand
+if (myKeyTable[27]) closeDialog();
 
-// Good: Event-driven input
-class GoodInputHandler {
-private:
-    std::vector<InputEvent> eventQueue_;
-    
-public:
-    void processEvents() {
-        // Process only actual events
-        for (const auto& event : eventQueue_) {
-            switch (event.type) {
-                case EventType::KeyPress:
-                    handleKeyPress(event.key);
-                    break;
-                case EventType::MouseClick:
-                    handleMouseClick(event.x, event.y);
-                    break;
-            }
-        }
-        
-        eventQueue_.clear();
-    }
-    
-    void queueEvent(const InputEvent& event) {
-        eventQueue_.push_back(event);
-    }
-};
+// Good: ask the input state, which is up to date for the current frame
+const InputState& input = Input::getState();
+if (input.isKeyJustPressed(KeyCode::Escape)) {
+    closeDialog();
+}
 ```
 
 ## Summary
@@ -1055,9 +1013,6 @@ Following these best practices will help you create robust, maintainable, and pe
 
 - [Basic Examples](basic.md)
 - [Interactive Examples](interactive.md)
-- [Architecture Overview](../development/architecture.md)
-- [Performance Guide](../development/performance.md)
-- [Testing Guide](../development/testing.md)
 
 ---
 

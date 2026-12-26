@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex">
+    <title>Fern example</title>
+    <style>
+        html, body { margin: 0; height: 100%; overflow: hidden; background: #000; }
+        body { display: grid; place-items: center; }
+        #app { position: relative; width: 320px; height: 240px; }
+        canvas { display: block; image-rendering: pixelated; }
+        /* Fern draws its button on a canvas, which keyboards and screen readers
+           cannot reach. This real button sits over the drawn one for them. */
+        button {
+            position: absolute; left: 90px; top: 176px; width: 140px; height: 44px; padding: 0;
+            border: 0; border-radius: 4px; background: none; pointer-events: none;
+        }
+        @media (min-width: 480px) and (min-height: 360px) {
+            #app { transform: scale(1.5); }
+        }
+        button:focus-visible { outline: 3px solid #f4ebdd; outline-offset: 3px; }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <canvas id="canvas" width="320" height="240" aria-hidden="true"></canvas>
+        <button aria-label="Grow the circle"></button>
+    </div>
+    <script src="page.js"></script>
+    <script>
+        var page = fernPage({});
+        document.querySelector('button').onclick = function () { page.click(160, 198); this.focus(); };
+    </script>
+    {{{ SCRIPT }}}
+</body>
+</html>

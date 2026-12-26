@@ -1,8 +1,6 @@
-# Input System Guide
+# Input System
 
-User interaction is the soul of any application - it's how thoughts and intentions flow from users into digital experiences. Fern's input system bridges this gap with a clean, efficient architecture that captures mouse movements, clicks, keyboard presses, and text input, transforming raw hardware events into meaningful application responses.
-
-This guide will teach you not just how to handle input in Fern, but the fundamental principles of event-driven programming, the challenges of input buffering and timing, and how to create responsive, intuitive user interfaces.
+Fern keeps the state of the mouse and keyboard in one object, which your code and the widgets can read once per frame. This page explains how that state is filled in and shows common patterns such as shortcuts, dragging and movement.
 
 ## Understanding Digital Input
 
@@ -32,40 +30,34 @@ Fern's input system follows several key principles:
 Understanding how input flows through Fern helps you design responsive applications:
 
 ```cpp
-// 1. Platform Event (OS/Browser generates input)
+// 1. The operating system or browser reports an input event
 //    ↓
-// 2. Platform Handler (converts to Fern events)
+// 2. The platform renderer passes it to Fern
 //    ↓
-// 3. Input System (updates global state)
+// 3. The global input state is updated
 //    ↓
-// 4. Frame Processing (widgets check input state)
+// 4. Your draw callback runs and can read the state
 //    ↓
-// 5. Application Response (your code responds to input)
+// 5. Widgets check the state, and one-frame events are cleared
 
 #include <fern/fern.hpp>
+#include <iostream>
 
 using namespace Fern;
 
 int main() {
-    setupFern();
-    
-    while (shouldKeepRunning()) {
-        // 1. Platform events are automatically captured
-        
-        // 2. processInput() updates the global input state
-        processInput();
-        
-        // 3. Widgets and your code can now read the current state
+    Fern::initialize();
+
+    Fern::setDrawCallback([]() {
+        Draw::fill(Colors::Black);
+
         const InputState& input = Input::getState();
-        
         if (input.mouseClicked) {
             std::cout << "Mouse clicked at: " << input.mouseX << ", " << input.mouseY << std::endl;
         }
-        
-        render();
-    }
-    
-    return 0;
+    });
+
+    Fern::startRenderLoop();
 }
 ```
 
@@ -230,8 +222,8 @@ button.checkClick(input);
 class KeyboardShortcuts {
 public:
     void update(const InputState& input) {
-        bool ctrl = input.isKeyDown(KeyCode::LControl) || input.isKeyDown(KeyCode::RControl);
-        bool shift = input.isKeyDown(KeyCode::LShift) || input.isKeyDown(KeyCode::RShift);
+        bool ctrl = input.isKeyDown(KeyCode::Ctrl);
+        bool shift = input.isKeyDown(KeyCode::Shift);
         
         // Single key shortcuts
         if (input.isKeyJustPressed(KeyCode::Escape)) {
@@ -252,8 +244,8 @@ public:
             saveFileAs();
         }
         
-        // Function keys
-        if (input.isKeyJustPressed(KeyCode::F1)) {
+        // Help
+        if (ctrl && input.isKeyJustPressed(KeyCode::H)) {
             showHelp();
         }
     }
@@ -276,21 +268,21 @@ public:
     
     void update(const InputState& input) {
         // Smooth movement using held keys
-        if (input.isKeyDown(KeyCode::Left) || input.isKeyDown(KeyCode::A)) {
+        if (input.isKeyDown(KeyCode::ArrowLeft) || input.isKeyDown(KeyCode::A)) {
             x_ -= speed_;
         }
-        if (input.isKeyDown(KeyCode::Right) || input.isKeyDown(KeyCode::D)) {
+        if (input.isKeyDown(KeyCode::ArrowRight) || input.isKeyDown(KeyCode::D)) {
             x_ += speed_;
         }
-        if (input.isKeyDown(KeyCode::Up) || input.isKeyDown(KeyCode::W)) {
+        if (input.isKeyDown(KeyCode::ArrowUp) || input.isKeyDown(KeyCode::W)) {
             y_ -= speed_;
         }
-        if (input.isKeyDown(KeyCode::Down) || input.isKeyDown(KeyCode::S)) {
+        if (input.isKeyDown(KeyCode::ArrowDown) || input.isKeyDown(KeyCode::S)) {
             y_ += speed_;
         }
         
         // Speed boost with shift
-        if (input.isKeyDown(KeyCode::LShift)) {
+        if (input.isKeyDown(KeyCode::Shift)) {
             speed_ = 10;
         } else {
             speed_ = 5;
@@ -305,7 +297,7 @@ public:
     
     void render() {
         // Draw player at current position
-        auto player = Circle(Point(x_, y_), 10, Colors::Blue);
+        Draw::circle(x_, y_, 10, Colors::Blue);
     }
     
 private:
@@ -439,11 +431,11 @@ public:
     
     void update(const InputState& input) {
         // Navigate up/down
-        if (input.isKeyJustPressed(KeyCode::Up) || input.isKeyJustPressed(KeyCode::W)) {
+        if (input.isKeyJustPressed(KeyCode::ArrowUp) || input.isKeyJustPressed(KeyCode::W)) {
             selectedIndex_ = (selectedIndex_ - 1 + items_.size()) % items_.size();
         }
         
-        if (input.isKeyJustPressed(KeyCode::Down) || input.isKeyJustPressed(KeyCode::S)) {
+        if (input.isKeyJustPressed(KeyCode::ArrowDown) || input.isKeyJustPressed(KeyCode::S)) {
             selectedIndex_ = (selectedIndex_ + 1) % items_.size();
         }
         
@@ -495,11 +487,11 @@ public:
         }
         
         // Handle cursor movement
-        if (input.isKeyJustPressed(KeyCode::Left) && cursorPosition_ > 0) {
+        if (input.isKeyJustPressed(KeyCode::ArrowLeft) && cursorPosition_ > 0) {
             cursorPosition_--;
         }
         
-        if (input.isKeyJustPressed(KeyCode::Right) && cursorPosition_ < text_.length()) {
+        if (input.isKeyJustPressed(KeyCode::ArrowRight) && cursorPosition_ < text_.length()) {
             cursorPosition_++;
         }
         
@@ -514,12 +506,12 @@ public:
             text_.erase(cursorPosition_, 1);
         }
         
-        // Home/End keys
-        if (input.isKeyJustPressed(KeyCode::Home)) {
+        // Up and down jump to the start and the end
+        if (input.isKeyJustPressed(KeyCode::ArrowUp)) {
             cursorPosition_ = 0;
         }
         
-        if (input.isKeyJustPressed(KeyCode::End)) {
+        if (input.isKeyJustPressed(KeyCode::ArrowDown)) {
             cursorPosition_ = text_.length();
         }
     }
@@ -554,15 +546,15 @@ public:
         ControlState controls;
         
         // Movement (support both WASD and arrow keys)
-        controls.moveLeft = input.isKeyDown(KeyCode::A) || input.isKeyDown(KeyCode::Left);
-        controls.moveRight = input.isKeyDown(KeyCode::D) || input.isKeyDown(KeyCode::Right);
-        controls.moveUp = input.isKeyDown(KeyCode::W) || input.isKeyDown(KeyCode::Up);
-        controls.moveDown = input.isKeyDown(KeyCode::S) || input.isKeyDown(KeyCode::Down);
+        controls.moveLeft = input.isKeyDown(KeyCode::A) || input.isKeyDown(KeyCode::ArrowLeft);
+        controls.moveRight = input.isKeyDown(KeyCode::D) || input.isKeyDown(KeyCode::ArrowRight);
+        controls.moveUp = input.isKeyDown(KeyCode::W) || input.isKeyDown(KeyCode::ArrowUp);
+        controls.moveDown = input.isKeyDown(KeyCode::S) || input.isKeyDown(KeyCode::ArrowDown);
         
         // Actions
         controls.jump = input.isKeyJustPressed(KeyCode::Space);
         controls.attack = input.mouseClicked;
-        controls.defend = input.isKeyDown(KeyCode::LShift);
+        controls.defend = input.isKeyDown(KeyCode::Shift);
         
         // Aim direction (mouse position relative to player)
         controls.aimDirection = Point(input.mouseX - playerX_, input.mouseY - playerY_);
@@ -734,18 +726,12 @@ public:
 };
 
 // 3. Application Layer (your code)
-void gameLoop() {
-    while (shouldKeepRunning()) {
-        Input::resetEvents();     // Clear previous frame events
-        processInput();           // Platform updates input state
-        
-        // Your code uses input state
-        const InputState& input = Input::getState();
-        handleGameInput(input);
-        
-        render();
-    }
-}
+// Fern reads the input before this runs and clears one-frame events after it
+Fern::setDrawCallback([]() {
+    const InputState& input = Input::getState();
+    handleGameInput(input);
+    drawGame();
+});
 ```
 
 ### Custom Input Extensions
@@ -862,15 +848,11 @@ private:
 
 1. **Input not being processed**:
 ```cpp
-// Make sure you're calling processInput() each frame
-while (shouldKeepRunning()) {
-    processInput(); // This updates the input state
-    
+// Read the state inside the draw callback, so it runs every frame
+Fern::setDrawCallback([]() {
     const InputState& input = Input::getState();
     // ... handle input
-    
-    render();
-}
+});
 ```
 
 2. **Events being consumed by other widgets**:
@@ -926,14 +908,14 @@ bool MyWidget::handleInput(const InputState& input) {
 bool isMovementKey(KeyCode key) {
     return key == KeyCode::W || key == KeyCode::A || 
            key == KeyCode::S || key == KeyCode::D ||
-           key == KeyCode::Up || key == KeyCode::Down ||
-           key == KeyCode::Left || key == KeyCode::Right;
+           key == KeyCode::ArrowUp || key == KeyCode::ArrowDown ||
+           key == KeyCode::ArrowLeft || key == KeyCode::ArrowRight;
 }
 
 // Support multiple key bindings for same action
 bool isJumpKey(const InputState& input) {
     return input.isKeyJustPressed(KeyCode::Space) ||
-           input.isKeyJustPressed(KeyCode::Up) ||
+           input.isKeyJustPressed(KeyCode::ArrowUp) ||
            input.isKeyJustPressed(KeyCode::W);
 }
 ```
@@ -1024,7 +1006,7 @@ private:
     }
     
     void handleGlobalInput(const InputState& input) {
-        if (input.isKeyJustPressed(KeyCode::F1)) {
+        if (input.isKeyDown(KeyCode::Ctrl) && input.isKeyJustPressed(KeyCode::H)) {
             showHelp();
         }
     }

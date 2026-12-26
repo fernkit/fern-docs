@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex">
+    <title>A forest drawn by Fern</title>
+    <style>
+        html, body { margin: 0; height: 100%; overflow: hidden; background: #0b1218; }
+        canvas { display: block; image-rendering: pixelated; background: #140f0c; }
+        #canvas-container { position: absolute; visibility: hidden; pointer-events: none; }
+        /* Real controls for keyboards and screen readers, over the ones Fern draws. */
+        #controls > * { position: absolute; margin: 0; padding: 0; border: 0; pointer-events: none; background: none; }
+        input { appearance: none; -webkit-appearance: none; }
+        input::-webkit-slider-thumb { -webkit-appearance: none; }
+        input::-moz-range-thumb { visibility: hidden; }
+        :focus-visible { outline: 3px solid #f4ebdd; outline-offset: 3px; }
+    </style>
+</head>
+<body>
+    <canvas id="canvas" aria-hidden="true"></canvas>
+    <div id="canvas-container"></div>
+    <div id="controls">
+        <input type="range" min="0" max="100" step="5" value="30" aria-label="Wind">
+        <button aria-label="Regrow the fern"></button>
+    </div>
+    <script src="page.js"></script>
+    <script>
+        function pixel(width) { return width < 640 ? 2 : width < 2200 ? 3 : 4; }
+        var page = fernPage({ scale: pixel });
+        var range = document.querySelector('input'), button = document.querySelector('button');
+
+        // The same places that arrange() in forest.cpp puts the controls.
+        var spot = {};
+        function place() {
+            var s = pixel(innerWidth), w = Math.ceil(innerWidth / s), h = Math.ceil(innerHeight / s), narrow = w < 300;
+            var left = Math.trunc((narrow ? Math.trunc(w / 2) : Math.trunc(w * 0.715)) - 84), top = h - (narrow ? 58 : 60) + 16;
+            spot = { x: left + 40, y: top + 9, bx: left + 140, by: top + 9 };
+            range.style.cssText = 'left:' + spot.x * s + 'px;top:' + (top + 3) * s + 'px;width:' + 56 * s + 'px;height:' + 12 * s + 'px';
+            button.style.cssText = 'left:' + (left + 110) * s + 'px;top:' + top * s + 'px;width:' + 60 * s + 'px;height:' + 18 * s + 'px';
+        }
+        place();
+        addEventListener('resize', place);
+        page.range(range, function () { return [spot.x, spot.y, 56]; });
+        button.onclick = function () { page.click(spot.bx, spot.by); this.focus(); };
+    </script>
+    {{{ SCRIPT }}}
+</body>
+</html>

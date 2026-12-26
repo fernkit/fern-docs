@@ -126,8 +126,7 @@ export default {
             fontFamily: {
                 'mono': ['JetBrains Mono', 'Menlo', 'Monaco', 'Consolas', 'monospace'],
                 'sans': ['Inter', 'system-ui', 'sans-serif'],
-                'pixel': ['"Press Start 2P"', 'cursive'],
-                'pixel-text': ['VT323', 'monospace']
+                'pixel': ['"Press Start 2P"', '"Press Start Fallback"', 'cursive']
             }
 		}
 	},

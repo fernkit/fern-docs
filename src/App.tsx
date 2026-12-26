@@ -4,6 +4,7 @@ import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
+import CanonicalLink from "./components/CanonicalLink";
 import { LanguageProvider } from "./hooks/useLanguageContext";
 import Index from "./pages/Index";
 import DocsRenderer from "./pages/DocsRenderer";
@@ -19,6 +20,7 @@ const App = () => (
         <Toaster />
         <Sonner />
         <BrowserRouter>
+          <CanonicalLink />
           <Routes>
             <Route path="/" element={<Index />} />
             <Route path="/quick-start" element={<QuickStart />} />

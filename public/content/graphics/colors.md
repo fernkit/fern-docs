@@ -1,6 +1,6 @@
-# Color System Guide
+# Colors
 
-Color is the emotional heartbeat of any interface - it guides attention, conveys meaning, establishes hierarchy, and creates the emotional atmosphere that defines user experience. In this guide, you'll learn not just how to use colors in Fern, but how to think about color as a design system, understand the mathematics of digital color representation, and create interfaces that feel both beautiful and functional.
+A color in Fern is a 32-bit number, and the `Colors` namespace has names for the common ones. This page explains the format, lists the named colors and shows how to mix your own.
 
 ## Understanding Digital Color
 
@@ -11,12 +11,11 @@ Every pixel on your screen is actually three tiny lights - red, green, and blue 
 1. **Red Channel (R)**: Controls the intensity of red light (0-255)
 2. **Green Channel (G)**: Controls the intensity of green light (0-255)  
 3. **Blue Channel (B)**: Controls the intensity of blue light (0-255)
-4. **Alpha Channel (A)**: Controls transparency (0-255, where 0 is transparent)
+4. **Alpha Channel (A)**: Meant for transparency. Fern 0.1.0 does not blend colors, so always use 255
 
 ```cpp
 // Fern uses 32-bit ARGB format: 0xAARRGGBB
 uint32_t pureRed = 0xFFFF0000;     // A=255, R=255, G=0, B=0
-uint32_t halfTransparentBlue = 0x800000FF;  // A=128, R=0, G=0, B=255
 uint32_t yellow = 0xFFFFFF00;      // A=255, R=255, G=255, B=0 (red + green = yellow!)
 ```
 
@@ -178,26 +177,14 @@ Colors::Info        // 0xFF17A2B8 - Neutral information and tips
 
 These colors establish a visual language that users understand intuitively across your entire application.
 
-## Working with Transparency
+## Transparency
 
-Transparency creates depth, layering, and sophisticated visual effects:
+Fern 0.1.0 does not blend colors. Every drawing function replaces the pixels under it, so a color with a lower alpha value does not let the background show through. To get the look of a transparent layer, mix the two colors yourself and draw the result.
 
 ```cpp
-using namespace Fern;
-
-// Basic transparency states
-Colors::Transparent     // 0x00000000 - Completely see-through
-Colors::SemiTransparent // 0x80000000 - 50% transparent black overlay
-
-// Creating custom transparency levels
-uint32_t createTransparent(uint32_t color, uint8_t alpha) {
-    return (color & 0x00FFFFFF) | (static_cast<uint32_t>(alpha) << 24);
-}
-
-// Overlay effects with different opacity levels
-uint32_t subtleOverlay = createTransparent(Colors::Black, 0x20);  // 12% black
-uint32_t modalOverlay = createTransparent(Colors::Black, 0x80);   // 50% black
-uint32_t strongOverlay = createTransparent(Colors::Black, 0xC0);  // 75% black
+// 25% white over a blue background
+uint32_t highlight = Colors::blendColors(Colors::Primary, Colors::White, 0.25f);
+Draw::roundedRect(50, 50, 200, 60, 8, highlight);
 ```
 
 ## Your First Colorful Interface
@@ -206,53 +193,40 @@ Let's create an interface that demonstrates color psychology in action:
 
 ```cpp
 #include <fern/fern.hpp>
+#include <iostream>
 
 using namespace Fern;
 
 int main() {
-    setupFern();
-    
-    // Background sets the mood - calm and professional
-    auto background = Container(Colors::LightGray, 0, 0, 800, 600);
-    
-    // Primary action - trustworthy blue commands attention
-    auto saveButton = Button(ButtonConfig(50, 50, 120, 40)
-        .text("Save Changes")
-        .backgroundColor(Colors::Primary)
-        .textColor(Colors::White), true);
-    
-    // Destructive action - careful red warns of consequences
-    auto deleteButton = Button(ButtonConfig(180, 50, 120, 40)
-        .text("Delete")
-        .backgroundColor(Colors::Danger)
-        .textColor(Colors::White), true);
-    
-    // Success feedback - green confirms positive outcome
-    auto successMessage = Text(TextConfig(50, 100, 250, 30)
-        .text("✓ Settings saved successfully!")
-        .color(Colors::Success), true);
-    
-    // Warning state - yellow draws attention without alarm
-    auto warningText = Text(TextConfig(50, 140, 300, 30)
-        .text("⚠ Unsaved changes will be lost")
-        .color(Colors::Warning), true);
-    
-    // Content text - neutral gray for comfortable reading
-    auto infoText = Text(TextConfig(50, 180, 400, 60)
-        .text("Color creates emotional context before users read words.")
-        .color(Colors::DarkGray), true);
-    
-    // Connect button actions
-    saveButton->onClicked.connect([=]() {
-        std::cout << "Changes saved with trustworthy blue action!" << std::endl;
+    Fern::initialize();
+
+    // Primary action in blue
+    auto saveButton = Button(ButtonConfig(50, 50, 220, 40, "Save Changes")
+        .style(ButtonStyle()
+            .normalColor(Colors::Primary)
+            .textColor(Colors::White)));
+
+    // Destructive action in red
+    auto deleteButton = Button(ButtonConfig(290, 50, 120, 40, "Delete")
+        .style(ButtonStyle()
+            .normalColor(Colors::Danger)
+            .textColor(Colors::White)));
+
+    // Green for success, yellow for a warning, gray for everything else
+    Text(Point(50, 120), "Settings saved", 2, Colors::Success);
+    Text(Point(50, 150), "Unsaved changes will be lost", 2, Colors::Warning);
+    Text(Point(50, 180), "Last edited today", 2, Colors::LightGray);
+
+    saveButton->onClick.connect([]() {
+        std::cout << "Changes saved" << std::endl;
     });
-    
-    deleteButton->onClicked.connect([=]() {
-        std::cout << "Dangerous red action requires careful consideration!" << std::endl;
+
+    deleteButton->onClick.connect([]() {
+        std::cout << "Deleted" << std::endl;
     });
-    
-    runFern();
-    return 0;
+
+    Fern::setDrawCallback([]() { Draw::fill(Colors::Charcoal); });
+    Fern::startRenderLoop();
 }
 ```
 
@@ -282,7 +256,7 @@ uint32_t blendColors(uint32_t color1, uint32_t color2, float t) {
 }
 
 // Create smooth button hover effects
-auto hoverButton = Button(ButtonConfig(100, 100, 120, 40).text("Hover Me"), true);
+auto hoverButton = Button(ButtonConfig(100, 100, 120, 40, "Hover Me"), true);
 
 hoverButton->onMouseEnter.connect([=]() {
     // Smooth transition from normal to highlight
